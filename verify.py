@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+"""Finite checks for first-order alternation on infinite words.
+
+shape and leq implement a bounded block game on finite words and lassos.
+bounded_cover combines finite game types with Büchi transition effects.
+matrix_masks computes two-block tests independently via atomic diagrams.
+The general proof-list enumeration is given in the paper.
+"""
+from functools import lru_cache
+from itertools import product, combinations, permutations
+from collections import deque
+
+
+cache = lru_cache(maxsize=None)
+
+
+def words(n, alphabet='ab'):
+    for size in range(n + 1):
+        for v in product(alphabet, repeat=size):
+            yield ''.join(v)
+
+
+def lasso(s, p):
+    if not p:
+        raise ValueError('the loop has to be nonempty')
+    return s, p
+
+
+def tail(s, p, i):
+    if i <= len(s):
+        return s[i:], p
+    assert p
+    d = (i - len(s)) % len(p)
+    return '', p[d:] + p[:d]
+
+
+def sample(s, p, n):
+    return (s + p * n)[:n]
+
+
+# A compact integer for each exact set of marked gap decompositions.
+_shapes = [frozenset()]
+_codes = {_shapes[0]: 0}
+
+
+@cache
+def shape(s, p, k, m):
+    """p empty denotes finite sort. m bounds each block, zero moves allowed."""
+    assert m >= 1 and k >= 0
+    if not k:
+        return 0
+    if k == 1:
+        key = frozenset((u, (0,) * (len(u) + 1)) for u in scatter(s, p, m))
+        if key not in _codes:
+            _codes[key] = len(_shapes)
+            _shapes.append(key)
+        return _codes[key]
+    # Between consecutive marks, omit whole turns after 2^r untouched
+    # turns. The intervening word then has the same rank-r FO type by
+    # the interval game. Retain a partial turn too. The final gap is
+    # always infinite when the original word is.
+    r = (k - 1) * m
+    bound = len(s) + m * ((1 << r) + 1) * len(p)
+    u = sample(s, p, bound)
+    result = set()
+    for n in range(m + 1):
+        for xs in combinations(range(len(u)), n):
+            letters = ''.join(u[x] for x in xs)
+            prev, gaps = 0, []
+            for x in xs:
+                gaps.append(shape(u[prev:x], '', k - 1, m))
+                prev = x + 1
+            gaps.append(shape(*tail(s, p, prev), k - 1, m))
+            result.add((letters, tuple(gaps)))
+    key = frozenset(result)
+    if key not in _codes:
+        _codes[key] = len(_shapes)
+        _shapes.append(key)
+    return _codes[key]
+
+
+@cache
+def leq(x, y):
+    if x == y:
+        return True
+    # Tuple order and equality are preserved by matching distinct
+    # markers in sorted order. On role reversal a player may spend the
+    # entire remaining block in any one gap. Conversely the gap replies
+    # can be played in parallel and their tuples interleaved.
+    return all(any(u == v and all(leq(b, a) for a, b in zip(gs, hs))
+                   for v, hs in _shapes[y]) for u, gs in _shapes[x])
+
+
+def cmp(x, y, k, m):
+    assert bool(x[1]) == bool(y[1])
+    return leq(shape(*x, k, m), shape(*y, k, m))
+
+
+def add(S, c, m):
+    return S | frozenset(w + c for w in S if len(w) < m)
+
+
+EMPTY = frozenset([''])
+
+
+@cache
+def scatter(s, p, m):
+    S = EMPTY
+    for c in s:
+        S = add(S, c, m)
+    while p:
+        old = S
+        for c in p:
+            S = add(S, c, m)
+        if S == old:
+            break
+    return S
+
+
+def orbit(s, p, m, n):
+    """Finite graph traversal for n ordered distinct existential marks.
+    Track all possibilities for universals in the open gaps, without
+    the rank truncation or the recursive game used by shape.
+    """
+    u = s + p
+    assert p
+    tasks = [(0, (), '', EMPTY)]
+    seen = set()
+    while tasks:
+        state = tasks.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        i, done, marks, S = state
+        nxt = i + 1 if i + 1 < len(u) else len(s)
+        if len(marks) == n:
+            yield marks, done + (scatter(*tail(s, p, i), m),)
+            continue
+        tasks.append((nxt, done, marks, add(S, u[i], m)))
+        tasks.append((nxt, done + (S,), marks + u[i], EMPTY))
+
+
+def surjections(n, k):
+    return (idx for idx in product(range(k), repeat=n)
+            if len(set(idx)) == k)
+
+
+@cache
+def diagrams(marks, gaps, m, assignment):
+    """Atomic diagrams represented by ordered letters and indices of variables."""
+    result = set()
+    for parts in product(*gaps):
+        if sum(map(len, parts)) > m:
+            continue
+        cells, fixed, extra = [], [], set()
+        for i, part in enumerate(parts):
+            extra.update(range(len(cells), len(cells) + len(part)))
+            cells.extend(part)
+            if i < len(marks):
+                fixed.append(len(cells))
+                cells.append(marks[i])
+        names = tuple(fixed[i] for i in assignment)
+        for ys in product(range(len(cells)), repeat=m):
+            if extra.issubset(ys):
+                result.add((''.join(cells), names + ys))
+    return frozenset(result)
+
+
+@cache
+def matrix_masks(s, p, m):
+    # A quantifier-free matrix is an arbitrary subset of all atomic
+    # diagrams. Its truth after E^m A^m is the upward closure of masks.
+    pool = set()
+    for n in range(1, m + 1):
+        for chosen, gaps in orbit(s, p, m, n):
+            for xs in surjections(m, n):
+                pool.add(diagrams(chosen, gaps, m, xs))
+    return frozenset(a for a in pool if not any(b < a for b in pool))
+
+
+def implies(F, G):
+    return all(any(g <= f for g in G) for f in F)
+
+
+# Büchi profiles, including acceptance on arrival. Automata are
+# (number of states, initial set, accepting set, {(state,letter): set}).
+def identity(n):
+    return frozenset((i, i, False) for i in range(n))
+
+
+def step(aut, c):
+    n, _, final, tr = aut
+    return frozenset((i, j, j in final)
+                     for i in range(n) for j in tr.get((i, c), ()))
+
+
+def mul(a, b):
+    return frozenset((i, j, x or y) for i, h, x in a for l, j, y in b
+                     if l == h)
+
+
+def effect(aut, w):
+    E = identity(aut[0])
+    for c in w:
+        E = mul(E, step(aut, c))
+    return E
+
+
+def live(aut, S, E):
+    reach = {(i, i) for i in range(aut[0])} | {(i, j) for i, j, _ in E}
+    while True:
+        more = reach | {(i, j) for i, h in reach for l, j in reach if l == h}
+        if more == reach:
+            break
+        reach = more
+    starts = {v for u, v, _ in S if u in aut[1]}
+    return any(bit and (j, i) in reach and any((s, i) in reach for s in starts)
+               for i, j, bit in E)
+
+
+def direct_live(aut, s, p):
+    """Independent product of a lasso graph with the Büchi transition graph."""
+    u = s + p
+
+    def close(seed):
+        todo, seen = list(seed), set()
+        while todo:
+            a, i = todo.pop()
+            if (a, i) in seen:
+                continue
+            seen.add((a, i))
+            j = i + 1 if i + 1 < len(u) else len(s)
+            todo.extend((b, j) for b in aut[3].get((a, u[i]), ()))
+        return seen
+
+    for a, i in close((a, 0) for a in aut[1]):
+        if a in aut[2]:
+            j = i + 1 if i + 1 < len(u) else len(s)
+            if (a, i) in close((b, j) for b in aut[3].get((a, u[i]), ())):
+                return True
+    return False
+
+
+def bounded_cells(automata, k, m, alphabet='ab'):
+    # Enumerate nonempty representatives separately even if a period
+    # has the same automaton effect as the empty word.
+    start = tuple(identity(a[0]) for a in automata)
+    todo = deque([('', start)])
+    rep = {}
+    while todo:
+        w, E = todo.popleft()
+        key = (bool(w), E, shape(w, '', k, m))
+        if key in rep:
+            continue
+        rep[key] = w
+        for c in alphabet:
+            todo.append((w + c, tuple(mul(e, step(a, c))
+                                      for a, e in zip(automata, E))))
+    cells = [{} for _ in automata]
+    # Every cell has a lasso by Ramsey. Replacing either component by
+    # its representative preserves the bounded game by composition.
+    for (_, S, _), s in rep.items():
+        for (positive, E, _), p in rep.items():
+            if positive:
+                mask = [live(a, u, v) for a, u, v in zip(automata, S, E)]
+                if any(mask):
+                    t = shape(s, p, k, m)
+                    for d, ok in zip(cells, mask):
+                        if ok:
+                            d.setdefault(t, (s, p))
+    return cells, len(rep)
+
+
+def bounded_cover(cells, boolean=False):
+    """Return cone bases with an avoided index, or one shared bad tuple."""
+    K, *avoid = cells
+    answer = []
+    for x, stem in K.items():
+        bad = [stem]
+        for i, targets in enumerate(avoid):
+            witness = next((v for y, v in targets.items()
+                            if leq(x, y) and (not boolean or leq(y, x))), None)
+            if witness is None:
+                answer.append((x, i))
+                break
+            bad.append(witness)
+        else:
+            return False, bad
+    return True, answer
+
+
+def check_phases():
+    """Generate a finite aperiodic ordered monoid, with the actual
+    bounded E-A order. Test the algebraic part of the phase argument."""
+    todo, raw = deque(['']), {}
+    while todo:
+        w = todo.popleft()
+        sig = shape(w, '', 2, 1)
+        if sig not in raw:
+            raw[sig] = w
+            todo.extend(w + a for a in 'ab')
+    profiles = {t: frozenset(v for v in raw if leq(t, v)) for t in raw}
+    keys = list(dict.fromkeys(profiles.values()))
+    code = {t: keys.index(z) for t, z in profiles.items()}
+    rep = {code[t]: w for t, w in raw.items()}
+    M = list(range(len(keys)))
+
+    def q(w):
+        return code[shape(w, '', 2, 1)]
+
+    def below(i, j):
+        return keys[j] <= keys[i]
+
+    mul_table = [[q(rep[x] + rep[y]) for y in M] for x in M]
+    one = q('')
+
+    def times(*indices):
+        out = one
+        for h in indices:
+            out = mul_table[out][h]
+        return out
+
+    for x, y, z in product(M, repeat=3):
+        assert times(times(x, y), z) == times(x, times(y, z))
+        if below(x, y):
+            assert below(times(x, z), times(y, z))
+            assert below(times(z, x), times(z, y))
+
+    def power(x):
+        y = x
+        for _ in M:
+            y = times(y, x)
+        assert times(y, x) == times(x, y) == times(y, y) == y
+        return y
+
+    idem = [i for i in M if power(i) == i]
+    inv, cases, changed = {}, 0, 0
+    for e, a, b in product(idem, M, M):
+        if times(a, b) != e:
+            continue
+        A, B = times(e, a), times(b, e)
+        h = times(B, A)
+        assert times(A, B) == e and h in idem
+        assert times(A, h) == A and times(h, B) == B
+        assert inv.setdefault((e, h), (A, B)) == (A, B)
+        if times(b, e) == b:
+            # u=a and r=b. The first prefix need not be left absorbed.
+            u, r = a, b
+            assert times(r, u) == h
+            assert times(u, h, r) == e
+            assert times(u, B) == times(A, r) == e
+            cases += 1
+            changed += (times(e, u) != u)
+    assert any(e != h for e, h in inv)
+    assert changed
+    # At level d in the sandwich proof, q=f q f and q <= g
+    # where g is a factor of f. This implication is tested on this
+    # particular finite order only.
+    factors = {f: {g for a, g, c in product(M, repeat=3)
+                   if times(a, g, c) == f} for f in idem}
+    sandwiches = 0
+    for f, t in product(idem, idem):
+        if times(f, t, f) == t and any(below(t, g) for g in factors[f]):
+            assert below(t, f)
+            sandwiches += 1
+    # Slot cuts and concatenated cuts genuinely differ.
+    assert q('ab' + 'a') == q('a' + 'ba') and q('ab') != q('a')
+    for e in M:
+        h = power(e)
+        for z in M:
+            if power(z) == h:
+                assert times(e, h, e) == h == times(e, h, z, h)
+    print('phase quotient:', len(M), 'elements,', len(idem), 'idempotents,',
+          cases, 'cuts,', changed, 'unabsorbed prefixes,', sandwiches, 'sandwiches')
+
+
+def slot_check():
+    """Erasure may retag a letter. Multiplication remains conditional on
+    ordered slots. Check bounded lifting for the erased and slotted orders.
+    """
+    points = [(w[:i], w[i:]) for w in words(3) for i in range(len(w)+1)]
+
+    def splits(p):
+        a, b = p
+        return ([( (a[:i], ''), (a[i:], b)) for i in range(len(a) + 1)]
+                + [((a, b[:i]), ('', b[i:])) for i in range(1, len(b) + 1)])
+
+    @cache
+    def order(a, b, separate):
+        if separate:
+            return all(cmp((x, ''), (y, ''), 3, 1) for x, y in zip(a, b))
+        return cmp((''.join(a), ''), (''.join(b), ''), 2, 1)
+
+    left, right = ('a', ''), ('', 'a')
+    assert order(left, right, False) and not order(left, right, True)
+    assert order(right, left, False) and not order(right, left, True)
+    # Full cut lifting is an all-budget fact. These finite checks use
+    # a stronger premise (enough markers for the entire finite source).
+    total = 0
+    for a, b in product(points, repeat=2):
+        for separate in (True, False):
+            parts = zip(a, b) if separate else [(''.join(a), ''.join(b))]
+            if not all(cmp((x, ''), (y, ''), 2, 3) for x, y in parts):
+                continue
+            for u, v in splits(a):
+                assert any(order(u, r, separate) and order(v, s, separate)
+                           for r, s in splits(b))
+                total += 1
+    print('slot cuts:', total, '| retagging changes at the high boundary')
+
+
+def tests():
+    base = lasso('', 'ab')
+    for m in range(1, 11):
+        delayed = ('ab' * m, 'a')
+        assert scatter(*base, m) == scatter(*delayed, m) == set(words(m))
+        assert 'b' * (m + 1) not in scatter(*delayed, m + 1)
+        assert 'b' * (m + 1) in scatter(*base, m + 1)
+        assert cmp(base, delayed, 2, 1) and not cmp(delayed, base, 2, 1)
+    assert len(scatter(*base, 10)) == 2047
+    try:
+        lasso('ab', '')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('empty loop admitted')
+    print('alternating prefix: 10 budgets, 2047 scattered words, strict reversal')
+
+    L = [(s, p) for s in words(1) for p in words(2) if p]
+    counted = 0
+    for m in (1, 2):
+        for x, y in product(L, repeat=2):
+            assert cmp(x, y, 1, m) == (scatter(*x, m) <= scatter(*y, m))
+            assert cmp(x, y, 2, m) == implies(matrix_masks(*x, m), matrix_masks(*y, m))
+            counted += 1
+    # Explicit vector over all 1024 matrices for one variable per block.
+    universe = [(a, (0, 0)) for a in 'ab'] + [
+        (a + b, order) for a, b in product('ab', repeat=2)
+        for order in ((0, 1), (1, 0))]
+    assert len(universe) == 10
+    vectors = {}
+    for x in L:
+        masks = [sum(1 << universe.index(d) for d in F) for F in matrix_masks(*x, 1)]
+        vectors[x] = {a for a in range(1024) if any(a & f == f for f in masks)}
+    for x, y in product(L, repeat=2):
+        assert cmp(x, y, 2, 1) == (vectors[x] <= vectors[y])
+    print('game vs atomic matrices:', counted, 'ordered comparisons; 1024 truth columns')
+
+    checks = 0
+    for s, p in product(words(1), words(3)):
+        if not p:
+            continue
+        for d in range(len(p) + 1):
+            for power in (1, 2):
+                a = (s, p)
+                b = (s + p[:d], (p[d:] + p[:d]) * power)
+                for k, m in ((1, 2), (2, 1), (3, 1), (4, 1)):
+                    assert shape(*a, k, m) == shape(*b, k, m)
+                    checks += 1
+    print('rotations and period changes:', checks)
+
+    def mono(c):
+        return 1, {0}, {0}, {(0, c): {0}}
+
+    allw = (1, {0}, {0}, {(0, 'a'): {0}, (0, 'b'): {0}})
+    infb = (2, {0}, {1}, {(i, c): {int(c == 'b')} for i in (0, 1) for c in 'ab'})
+    finb = (2, {0}, {1}, {(0, 'a'): {0, 1}, (0, 'b'): {0}, (1, 'a'): {1}})
+    none = (1, {0}, set(), allw[3])
+    autos = [allw, mono('a'), mono('b'), infb, finb, none]
+    bchecks = 0
+    for aut, s, p in product(autos, words(3), words(3)):
+        if p:
+            assert live(aut, effect(aut, s), effect(aut, p)) == direct_live(aut, s, p)
+            bchecks += 1
+    cells, size = bounded_cells(autos, 1, 1)
+    # Every pair is bad, yet no single source embeds in both constants.
+    for boolean in (False, True):
+        assert all(not bounded_cover([cells[0], cells[i]], boolean)[0] for i in (1, 2))
+        assert bounded_cover(cells[:3], boolean)[0]
+        assert bounded_cover([cells[5]], boolean)[0]
+        assert not bounded_cover([cells[0]], boolean)[0]
+        assert bounded_cover([cells[0], cells[5]], boolean)[0]
+        assert not bounded_cover(cells[3:5], boolean)[0]
+    cells2, size2 = bounded_cells([infb, finb], 2, 1)
+    # E A detects finitely many b's in this direction only.
+    assert bounded_cover(cells2[::-1])[0]
+    assert not bounded_cover(cells2)[0]
+    assert bounded_cover(cells2, True)[0]
+    for d, a in zip(cells2, [infb, finb]):
+        for t, (s, p) in d.items():
+            assert direct_live(a, s, p)
+            assert t == shape(s, p, 2, 1)
+    print('Büchi products:', bchecks, '| finite congruences:', size, size2,
+          '| shared-source and polarity checks passed')
+
+    # Reversal and unmarked-block insertion at bounded budgets. A prefix
+    # with m full repeats contains all m marks up to whole-turn shifts.
+    count = 0
+    for p, v in product([w for w in words(2) if w], words(2)):
+        for k, m in ((1, 2), (2, 2), (3, 1)):
+            if cmp((v, ''), (p, ''), k - 1, m):
+                q = p * (2 ** (k*m) + m + 1)
+                assert cmp((q + p + q, ''), (q + v + q, ''), k, m)
+                count += 1
+        for q in ('a', 'b', 'ba'):
+            for k, m in ((1, 2), (2, 2), (3, 1)):
+                if cmp((v, q), ('', p), k - 1, m):
+                    assert cmp(('', p), (p * m + v, q), k, m)
+                    count += 1
+    print('finite insertion and infinite final-gap tests:', count)
+
+    # A concrete multi-exit instance. At level 2 the common class
+    # two levels lower is trivial. Consecutive blocks realize distinct
+    # suffix choices after enough complete turns of the common source.
+    exits = [('a', 'ab', 'a'), ('b', 'ba', 'b'), ('ab', 'ab', 'ab')]
+    for order in permutations(exits):
+        F = ''.join(u + t + r for u, t, r in order)
+        for m in (1, 2):
+            J = ''
+            for u, t, r in order:
+                assert set(t) >= set(F)
+                target = (F * m + J + u, t)
+                assert cmp(('', F), target, 2, m)
+                J += u + t + r
+    print('synchronized exits: 6 orders, 2 budgets, 3 branches')
+    check_phases()
+    slot_check()
+    print('OK')
+
+
+if __name__ == '__main__':
+    tests()

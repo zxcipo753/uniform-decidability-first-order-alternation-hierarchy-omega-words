@@ -1,0 +1,19 @@
+{
+  "title": "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-30",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "Given a positive integer k and Büchi automata for K and a finite list of languages to avoid, we decide whether K has a finite cover by Σₖ languages on infinite words with order and unary letter predicates such that each member of the cover misses at least one language on the list. The same algorithm applies to the Boolean closure of Σₖ. It returns a list of sentences on positive instances, yielding separation and membership at the input level. A negative instance requires one source in a compact space of infinite words to satisfy several comparisons simultaneously. For k ≥ 2, rotating a period aligns two finite products at level k − 2 and permits different continuations within a single period. We reduce the remaining conditions to realizability of regular families of finite comparison trees and give a finite proof system for these families. At level one the construction dispenses with the alignment condition.",
+  "language": "eng"
+}
