@@ -359,10 +359,13 @@ def check_phases():
     factors = {f: {g for a, g, c in product(M, repeat=3)
                    if times(a, g, c) == f} for f in idem}
     sandwiches = 0
+    offdiag_sandwiches = 0
     for f, t in product(idem, idem):
         if times(f, t, f) == t and any(below(t, g) for g in factors[f]):
             assert below(t, f)
             sandwiches += 1
+            if t != f:
+                offdiag_sandwiches += 1
     # Slot cuts and concatenated cuts genuinely differ.
     assert q('ab' + 'a') == q('a' + 'ba') and q('ab') != q('a')
     for e in M:
@@ -371,7 +374,8 @@ def check_phases():
             if power(z) == h:
                 assert times(e, h, e) == h == times(e, h, z, h)
     print('phase quotient:', len(M), 'elements,', len(idem), 'idempotents,',
-          cases, 'cuts,', changed, 'unabsorbed prefixes,', sandwiches, 'sandwiches')
+          cases, 'cuts,', changed, 'unabsorbed prefixes,', sandwiches,
+          'sandwiches (', offdiag_sandwiches, 'off-diagonal )')
 
 
 def slot_check():
@@ -518,7 +522,7 @@ def tests():
         for m in (1, 2):
             J = ''
             for u, t, r in order:
-                assert set(t) >= set(F)
+                assert set(t) == set(F)
                 target = (F * m + J + u, t)
                 assert cmp(('', F), target, 2, m)
                 J += u + t + r

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the accompanying preprint when using these checks."
 type: software
 title: "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words"
 authors:

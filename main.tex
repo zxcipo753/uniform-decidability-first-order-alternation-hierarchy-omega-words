@@ -33,7 +33,7 @@
 \raggedbottom
 
 \title{Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words}
-\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author: \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}} \and Peiwei Wu}
 \date{December 30, 2026}
 
 \makeatletter
@@ -111,11 +111,17 @@ of \(b\) nevertheless form a cover. A negative witness must have
 
 \subsection{Background and the obstruction on infinite words}
 
-Pierron, Place and Zeitoun~\cite{PPZ} decided \(\Sig_2\)- and
+Perrin and Pin~\cite[Theorem~4.1]{PerPin} give the level correspondence
+on infinite words; we give the marked-product argument with the gap
+conventions needed here. Pierron, Place and Zeitoun~\cite{PPZ} decided \(\Sig_2\)- and
 \(\Sig_3\)-separation and \(\BS_2\)-membership on infinite words.
 In particular \(\Sig_3\)-membership follows. Kufleitner and
 Walter~\cite{KW} treated \(\BS_2\)-membership via the alphabetic topology.
 Place and Zeitoun~\cite{PZ} decided separation by unrestricted first-order logic.
+Place and Zeitoun~\cite[Remark~7.9]{PZSucc} also state that covering and
+separation extend to \(\Sig_1\), \(\BS_1\), \(\Sig_2\), \(\BS_2\) and
+\(\Sig_3\) on infinite words, and their Theorem~7.6 reduces successor
+enrichment to the underlying covering problem.
 The alternation problem in two-variable logic studied by Henriksson
 and Kufleitner~\cite{HK} imposes a different syntactic restriction.
 Here the level is part of the input and the number of variables is
@@ -537,11 +543,16 @@ In all cases \eqref{ins} at \(i\) yields
 \end{proof}
 
 \begin{example}\label{prefixex}
-The completion in \eqref{rotate} does not imply \(pu=u\).
-Take \(p=(ab)^\omega\), \(u=a\), and
-\(r=\lim_{d\to\infty} b(ab)^{d!-1}\). Eventual periodicity gives
-the limit in every finite quotient. We have \(ur=p\) and \(rp=r\),
-while \(pu\) contains \(b\) and \(u\) does not.
+The identities \(ur=p\) and \(rp=r\) alone do not imply \(pu=u\):
+take \(p=(ab)^\omega\), \(u=a\), and
+\(r=\lim_{d\to\infty} b(ab)^{d!-1}\), where eventual periodicity gives
+the limit in every finite quotient, \(ur=p\) and \(rp=r\), while \(pu\)
+contains \(b\) and \(u\) does not. To witness all hypotheses of the
+rotation lemma at index \(1\), take distinct letters \(a,c\) with
+\(f=b=u=a^\omega\) and \(p=r=(a^\omega c)^\omega\); then \(up=p\),
+\(rp=r\), \(bf=b\), \(bf^\infty\le_1 p^\infty\), and \(f\le_1 ru\),
+whereas \(pu\) contains \(c\) and the intervening idempotent \(t=f\)
+avoids \(c\).
 \end{example}
 
 \subsection{A common phase two levels down}\label{phase}
@@ -696,8 +707,11 @@ and reuse of witnesses. Exclude the upward cones of its finite
 forbidden basis to recognize the permitted branches. For each
 forbidden tree, bottom-up flags record which of its subtrees map
 at or below a vertex, recursively checking the higher markings.
-Thus the full profiles are regular. The same argument for paths
-over \(N\) uses subsequence order.
+Thus the full profiles are regular. For successor strings use the same
+weak maps on chains labeled in \(N\). Equal steps reuse a point by
+reflexivity. For each forbidden chain, a finite automaton can guess the
+nondecreasing image positions, allowing several consecutive equal
+symbols at one position.
 
 \begin{lemma}[Finite selection]\label{select}
 Each word has an open neighborhood throughout which all full profiles
@@ -984,8 +998,11 @@ their enclosed proof lists, including the query inclusions of
 
 For the first batch use tracks that mark each free variable at one
 unique position. Atomic tests examine these tracks with finite memory.
-Existential quantification projects away one track. Boolean operations
-use union and complementation as in \sect{compact}. Emptiness amounts
+For free tracks \(T\), maintain an automaton contained in the regular
+set \(\mathrm{Valid}(T)\) in which each track is marked exactly once.
+Complement relative to \(\mathrm{Valid}(T)\), extend smaller track sets
+to valid joint assignments before Boolean operations, and project a
+quantified track only from valid assignments. Emptiness amounts
 to a reachable accepting cycle. For the second batch, regular tree
 inclusions reduce to emptiness after determinization and complement.
 Only the evidence in a candidate is checked. A false subquery cannot
@@ -1633,6 +1650,11 @@ slice and upwards on its own stage. Thus the splitting used in
 \paragraph{Coherence.}
 On every retained vector restriction maps truth \emph{onto} truth,
 including for insufficient grids. Induct from the higher colors.
+Induct simultaneously on truth and on the specified generating families.
+At zero, a lift of the higher generator at the same word and the least
+lift of its last coordinate suffice by commutation of \(\Pi\) with
+restriction. At a successor use the previous true relation and the
+idempotent lift below, then take downward closure.
 If a small true color has a true preimage, its lift is true by
 downward closure and the lift-restriction equivalence. Consequently
 the witnesses defining the full template profiles commute with
@@ -2101,7 +2123,11 @@ returning either cone bases with avoided indices or a shared bad
 tuple. Other checks exercise period changes, insertion, the last
 gap, simultaneous exits, a finite ordered aperiodic quotient and
 two-slot cuts. The slot-cut checks strengthen the premise by
-allowing enough markers for the entire finite source.
+allowing enough markers for the entire finite source. In this sample
+quotient all seven qualifying sandwiches are diagonal. The slot premise
+fixes each compared string exactly, allowing retagging after erasure.
+The exit example uses \(k=2\), so neither nontrivial phase alignment
+nor the joint tree certificate is checked.
 
 These calculations are finite tests. They provide no proof certificate
 for arbitrary inputs and no criterion for stabilization as budgets
@@ -2144,9 +2170,14 @@ Preprint~(2026). \doi{10.5281/zenodo.25776841}.
 
 \bibitem{PWG}
 Q.~Peng and P.~Wu.
-\emph{Uniform Decidability of All Positive Integer Levels of Group-Basis Concatenation Hierarchies}.
-Preprint~(2026), deposited as \emph{Covering, Separation, and Membership at All Positive Integer Levels Over a Group Basis}.
-\doi{10.5281/zenodo.25776891}.
+\emph{Covering, Separation, and Membership at All Positive Integer Levels Over a Group Basis}.
+Preprint~(2026). \doi{10.5281/zenodo.25776891}.
+
+\bibitem{PerPin}
+D.~Perrin and J.-E.~Pin.
+First-order logic and star-free sets.
+\emph{Journal of Computer and System Sciences} \textbf{32}(3) (1986), 393--406.
+\doi{10.1016/0022-0000(86)90037-1}.
 
 \bibitem{PPZ}
 T.~Pierron, T.~Place and M.~Zeitoun.
@@ -2160,6 +2191,12 @@ T.~Place and M.~Zeitoun.
 Separating regular languages with first-order logic.
 \emph{Logical Methods in Computer Science} \textbf{12}(1) (2016),
 article~5. \doi{10.2168/LMCS-12(1:5)2016}.
+
+\bibitem{PZSucc}
+T.~Place and M.~Zeitoun.
+Adding successor: a transfer theorem for separation and covering.
+\emph{ACM Transactions on Computational Logic} \textbf{21}(2) (2020),
+article~9. \doi{10.1145/3356339}.
 
 \bibitem{Simon}
 I.~Simon.
