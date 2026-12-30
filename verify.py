@@ -15,6 +15,12 @@ from collections import deque
 cache = lru_cache(maxsize=None)
 
 
+def check(condition):
+    """Keep finite checks and their table updates active under python -O."""
+    if not condition:
+        raise AssertionError("finite verification failed")
+
+
 def words(n, alphabet='ab'):
     for size in range(n + 1):
         for v in product(alphabet, repeat=size):
@@ -30,7 +36,7 @@ def lasso(s, p):
 def tail(s, p, i):
     if i <= len(s):
         return s[i:], p
-    assert p
+    check(p)
     d = (i - len(s)) % len(p)
     return '', p[d:] + p[:d]
 
@@ -47,7 +53,7 @@ _codes = {_shapes[0]: 0}
 @cache
 def shape(s, p, k, m):
     """p empty denotes finite sort. m bounds each block, zero moves allowed."""
-    assert m >= 1 and k >= 0
+    check(m >= 1 and k >= 0)
     if not k:
         return 0
     if k == 1:
@@ -93,7 +99,7 @@ def leq(x, y):
 
 
 def cmp(x, y, k, m):
-    assert bool(x[1]) == bool(y[1])
+    check(bool(x[1]) == bool(y[1]))
     return leq(shape(*x, k, m), shape(*y, k, m))
 
 
@@ -124,7 +130,7 @@ def orbit(s, p, m, n):
     the rank truncation or the recursive game used by shape.
     """
     u = s + p
-    assert p
+    check(p)
     tasks = [(0, (), '', EMPTY)]
     seen = set()
     while tasks:
@@ -322,16 +328,16 @@ def check_phases():
         return out
 
     for x, y, z in product(M, repeat=3):
-        assert times(times(x, y), z) == times(x, times(y, z))
+        check(times(times(x, y), z) == times(x, times(y, z)))
         if below(x, y):
-            assert below(times(x, z), times(y, z))
-            assert below(times(z, x), times(z, y))
+            check(below(times(x, z), times(y, z)))
+            check(below(times(z, x), times(z, y)))
 
     def power(x):
         y = x
         for _ in M:
             y = times(y, x)
-        assert times(y, x) == times(x, y) == times(y, y) == y
+        check(times(y, x) == times(x, y) == times(y, y) == y)
         return y
 
     idem = [i for i in M if power(i) == i]
@@ -341,19 +347,19 @@ def check_phases():
             continue
         A, B = times(e, a), times(b, e)
         h = times(B, A)
-        assert times(A, B) == e and h in idem
-        assert times(A, h) == A and times(h, B) == B
-        assert inv.setdefault((e, h), (A, B)) == (A, B)
+        check(times(A, B) == e and h in idem)
+        check(times(A, h) == A and times(h, B) == B)
+        check(inv.setdefault((e, h), (A, B)) == (A, B))
         if times(b, e) == b:
             # u=a and r=b. The first prefix need not be left absorbed.
             u, r = a, b
-            assert times(r, u) == h
-            assert times(u, h, r) == e
-            assert times(u, B) == times(A, r) == e
+            check(times(r, u) == h)
+            check(times(u, h, r) == e)
+            check(times(u, B) == times(A, r) == e)
             cases += 1
             changed += (times(e, u) != u)
-    assert any(e != h for e, h in inv)
-    assert changed
+    check(any(e != h for e, h in inv))
+    check(changed)
     # At level d in the sandwich proof, q=f q f and q <= g
     # where g is a factor of f. This implication is tested on this
     # particular finite order only.
@@ -363,18 +369,18 @@ def check_phases():
     offdiag_sandwiches = 0
     for f, t in product(idem, idem):
         if times(f, t, f) == t and any(below(t, g) for g in factors[f]):
-            assert below(t, f)
+            check(below(t, f))
             sandwiches += 1
             if t != f:
                 offdiag_sandwiches += 1
-    assert sandwiches and not offdiag_sandwiches
+    check(sandwiches and not offdiag_sandwiches)
     # Slot cuts and concatenated cuts genuinely differ.
-    assert q('ab' + 'a') == q('a' + 'ba') and q('ab') != q('a')
+    check(q('ab' + 'a') == q('a' + 'ba') and q('ab') != q('a'))
     for e in M:
         h = power(e)
         for z in M:
             if power(z) == h:
-                assert times(e, h, e) == h == times(e, h, z, h)
+                check(times(e, h, e) == h == times(e, h, z, h))
     print('phase quotient:', len(M), 'elements,', len(idem), 'idempotents,',
           cases, 'cuts,', changed, 'unabsorbed prefixes,', sandwiches,
           'sandwiches (', offdiag_sandwiches, 'off-diagonal )')
@@ -398,8 +404,8 @@ def slot_check():
         return cmp((''.join(a), ''), (''.join(b), ''), 2, 1)
 
     left, right = ('a', ''), ('', 'a')
-    assert order(left, right, False) and not order(left, right, True)
-    assert order(right, left, False) and not order(right, left, True)
+    check(order(left, right, False) and not order(left, right, True))
+    check(order(right, left, False) and not order(right, left, True))
     # Full cut lifting is an all-budget fact. These finite checks use
     # a stronger premise (enough markers for the entire finite source).
     total = 0
@@ -409,8 +415,8 @@ def slot_check():
             if not all(cmp((x, ''), (y, ''), 2, 3) for x, y in parts):
                 continue
             for u, v in splits(a):
-                assert any(order(u, r, separate) and order(v, s, separate)
-                           for r, s in splits(b))
+                check(any(order(u, r, separate) and order(v, s, separate)
+                           for r, s in splits(b)))
                 total += 1
     print('slot cuts:', total, '| retagging changes at the high boundary')
 
@@ -459,15 +465,15 @@ def check_minimum():
                     for U in upsets]
             for demand in product((None, 0, 1), repeat=n):
                 b, tests = threshold_tests(n, order, demand)
-                assert all(U in upsets for U in tests)
-                assert all(V <= U for U, V in zip(tests, tests[1:]))
-                assert all(d is None or d == (b + sum(i in U for U in tests)) % 2
-                           for i, d in enumerate(demand))
+                check(all(U in upsets for U in tests))
+                check(all(V <= U for U, V in zip(tests, tests[1:])))
+                check(all(d is None or d == (b + sum(i in U for U in tests)) % 2
+                           for i, d in enumerate(demand)))
                 need = {(x, y) for x, y in pairs
                         if {demand[x], demand[y]} == {0, 1}}
                 for size in range(len(tests)):
-                    assert not any(need <= set().union(*chosen)
-                                   for chosen in combinations(cuts, size))
+                    check(not any(need <= set().union(*chosen)
+                                   for chosen in combinations(cuts, size)))
                 count += 1
     print('Boolean test minimum vs arbitrary upsets:', count, 'instances')
 
@@ -482,14 +488,14 @@ def check_branching():
                    all(cmp(y, leaf, 1, 1) for leaf in leaves)
                    for y in middle)
 
-    assert possible([p]) and possible([q]) and not possible([p, q])
-    assert possible([p, p])
+    check(possible([p]) and possible([q]) and not possible([p, q]))
+    check(possible([p, p]))
     # On a mixed path, separate choices of truth vectors can even
     # make the same two middle candidates pass incompatible edges.
     low = lambda y: cmp(p, y, 1, 1)
     high = lambda y: cmp(y, q, 2, 1)
-    assert any(map(low, middle)) and any(map(high, middle))
-    assert not any(low(y) and high(y) for y in middle)
+    check(any(map(low, middle)) and any(map(high, middle)))
+    check(not any(low(y) and high(y) for y in middle))
     print('branching: shared middle and incompatible path choices')
 
 
@@ -506,17 +512,17 @@ def check_aligned_exits():
     J = ''
     for prefix, loop, suffix in exits:
         # At level two the three factors have identical bounded types.
-        assert all(shape(w, '', 2, 1) == shape(e, '', 2, 1)
-                   for w in (prefix, loop, suffix, F))
+        check(all(shape(w, '', 2, 1) == shape(e, '', 2, 1)
+                   for w in (prefix, loop, suffix, F)))
         rest = F[len(J) + len(prefix) + len(loop) + len(suffix):]
         child, after = lasso('', loop), lasso(suffix + rest, F)
-        assert cmp(child, after, 2, 1) and cmp(after, child, 2, 1)
+        check(cmp(child, after, 2, 1) and cmp(after, child, 2, 1))
         # Same alphabet, but a different first letter spoils the comparison.
         wrong = lasso('b' + suffix + rest, F)
-        assert scatter(*wrong, 1) == scatter(*child, 1)
-        assert not cmp(wrong, child, 2, 1)
-        assert cmp(lasso(prefix, loop), lasso(F[len(J):], F), 3, 1)
-        assert cmp(source, lasso(F + J + prefix, loop), 4, 1)
+        check(scatter(*wrong, 1) == scatter(*child, 1))
+        check(not cmp(wrong, child, 2, 1))
+        check(cmp(lasso(prefix, loop), lasso(F[len(J):], F), 3, 1))
+        check(cmp(source, lasso(F + J + prefix, loop), 4, 1))
         J += prefix + loop + suffix
     print('level-four exits: two aligned cuts and mismatched suffix controls')
 
@@ -591,18 +597,18 @@ def check_mixed_exits():
         F = ''.join(u + t + r for _, u, t, r in blocks)
         before = ''
         for i, u, t, r in blocks:
-            assert cmp((u, t), (F[len(before):], F), i - 1, 1)
+            check(cmp((u, t), (F[len(before):], F), i - 1, 1))
             source, target = ('', F), (F * 2 + before + u, t)
-            assert cmp(source, target, i, 1) and one(source, target, i)
+            check(cmp(source, target, i, 1) and one(source, target, i))
             # With two positions the same concrete target can fail.
-            assert two(source, target, i) == (i == 2)
+            check(two(source, target, i) == (i == 2))
             # Dropping a recurrent letter works only at the lower exit.
-            assert cmp(('', F), (F * 2 + before + u, 'b'), i, 1) == (i == 2)
+            check(cmp(('', F), (F * 2 + before + u, 'b'), i, 1) == (i == 2))
             before += u + t + r
     # A single ordinary turn cannot in general replace the powered prefix.
     F = 'babaaba'
-    assert not cmp(('', F), (F + 'b', 'ab'), 3, 1)
-    assert not one(('', F), (F + 'b', 'ab'), 3)
+    check(not cmp(('', F), (F + 'b', 'ab'), 3, 1))
+    check(not one(('', F), (F + 'b', 'ab'), 3))
     print('mixed exits: both orders, two budgets, recurrent-letter and prefix controls')
 
 
@@ -639,8 +645,8 @@ def check_successor_code():
         return any(idem(label(w[i:j])) for j in range(1, len(w) + 1)
                    for i in range(j))
 
-    assert all(hit(''.join(w)) for w in product('ab', repeat=D))
-    assert any(not hit(''.join(w)) for w in product('ab', repeat=D - 1))
+    check(all(hit(''.join(w)) for w in product('ab', repeat=D)))
+    check(any(not hit(''.join(w)) for w in product('ab', repeat=D - 1)))
     @cache
     def witness(window):
         return next((window[:j] for j in range(1, D + 1)
@@ -659,7 +665,7 @@ def check_successor_code():
         x = sample(s, p, limit + 2*D)
         marks = [witness(x[i:i+D]) for i in range(limit + D)]
         for i in range(limit):
-            assert any(marks[i:i+D])
+            check(any(marks[i:i+D]))
             overlaps += sum(bool(marks[j])
                             for j in range(i + 1, i + len(marks[i])))
         for d in (1, 2, D + 2, 3*D):
@@ -667,28 +673,28 @@ def check_successor_code():
             stem = ''.join(chunks[:split])
             period = ''.join(chunks[split:end])
             expanded = ''.join(chunks)
-            assert expanded == sample(stem, period, len(expanded))
+            check(expanded == sample(stem, period, len(expanded)))
             for n, _, final, tr in automata:
                 for start in range(n):
                     aut = n, {start}, final, tr
-                    assert direct_live(aut, s, p) == direct_live(aut, stem, period)
+                    check(direct_live(aut, s, p) == direct_live(aut, stem, period))
             pos = 0
             for i in range(limit):
                 stop = pos + len(chunks[i])
                 fwd = tuple(expanded[j:j+d+1] for j in range(pos, stop))
-                assert all(len(w) == d+1 for w in fwd)
+                check(all(len(w) == d+1 for w in fwd))
                 right = x[i:i+2*D]
-                assert ahead.setdefault((d, right), fwd) == fwd
+                check(ahead.setdefault((d, right), fwd) == fwd)
                 pos = stop
             # Recover backward tags by a fixed prefix and a shift.
             prefix = tuple((expanded[j], expanded[:j]) for j in range(d))
-            assert initial.setdefault((d, x[:2*D]), prefix) == prefix
+            check(initial.setdefault((d, x[:2*D]), prefix) == prefix)
             shifted = prefix + tuple((w[-1], w[:-1]) for i in range(limit)
                                      for w in ahead[d, x[i:i+2*D]])
-            assert shifted == tuple((expanded[j], expanded[max(0, j-d):j])
-                                    for j in range(pos+d))
+            check(shifted == tuple((expanded[j], expanded[max(0, j-d):j])
+                                    for j in range(pos+d)))
             count += 1
-    assert overlaps
+    check(overlaps)
     print('successor windows:', count, 'expansions, least window', D,
           'with overlapping factors and both tag directions')
 
@@ -697,11 +703,11 @@ def tests():
     base = lasso('', 'ab')
     for m in range(1, 11):
         delayed = ('ab' * m, 'a')
-        assert scatter(*base, m) == scatter(*delayed, m) == set(words(m))
-        assert 'b' * (m + 1) not in scatter(*delayed, m + 1)
-        assert 'b' * (m + 1) in scatter(*base, m + 1)
-        assert cmp(base, delayed, 2, 1) and not cmp(delayed, base, 2, 1)
-    assert len(scatter(*base, 10)) == 2047
+        check(scatter(*base, m) == scatter(*delayed, m) == set(words(m)))
+        check('b' * (m + 1) not in scatter(*delayed, m + 1))
+        check('b' * (m + 1) in scatter(*base, m + 1))
+        check(cmp(base, delayed, 2, 1) and not cmp(delayed, base, 2, 1))
+    check(len(scatter(*base, 10)) == 2047)
     try:
         lasso('ab', '')
     except ValueError:
@@ -714,20 +720,20 @@ def tests():
     counted = 0
     for m in (1, 2):
         for x, y in product(L, repeat=2):
-            assert cmp(x, y, 1, m) == (scatter(*x, m) <= scatter(*y, m))
-            assert cmp(x, y, 2, m) == implies(matrix_masks(*x, m), matrix_masks(*y, m))
+            check(cmp(x, y, 1, m) == (scatter(*x, m) <= scatter(*y, m)))
+            check(cmp(x, y, 2, m) == implies(matrix_masks(*x, m), matrix_masks(*y, m)))
             counted += 1
     # Explicit vector over all 1024 matrices for one variable per block.
     universe = [(a, (0, 0)) for a in 'ab'] + [
         (a + b, order) for a, b in product('ab', repeat=2)
         for order in ((0, 1), (1, 0))]
-    assert len(universe) == 10
+    check(len(universe) == 10)
     vectors = {}
     for x in L:
         masks = [sum(1 << universe.index(d) for d in F) for F in matrix_masks(*x, 1)]
         vectors[x] = {a for a in range(1024) if any(a & f == f for f in masks)}
     for x, y in product(L, repeat=2):
-        assert cmp(x, y, 2, 1) == (vectors[x] <= vectors[y])
+        check(cmp(x, y, 2, 1) == (vectors[x] <= vectors[y]))
     print('game vs atomic matrices:', counted, 'ordered comparisons; 1024 truth columns')
 
     checks = 0
@@ -739,7 +745,7 @@ def tests():
                 a = (s, p)
                 b = (s + p[:d], (p[d:] + p[:d]) * power)
                 for k, m in ((1, 2), (2, 1), (3, 1), (4, 1)):
-                    assert shape(*a, k, m) == shape(*b, k, m)
+                    check(shape(*a, k, m) == shape(*b, k, m))
                     checks += 1
     print('rotations and period changes:', checks)
 
@@ -754,26 +760,26 @@ def tests():
     bchecks = 0
     for aut, s, p in product(autos, words(3), words(3)):
         if p:
-            assert live(aut, effect(aut, s), effect(aut, p)) == direct_live(aut, s, p)
+            check(live(aut, effect(aut, s), effect(aut, p)) == direct_live(aut, s, p))
             bchecks += 1
     cells, size = bounded_cells(autos, 1, 1)
     # Every pair is bad, yet no single source embeds in both constants.
     for boolean in (False, True):
-        assert all(not bounded_cover([cells[0], cells[i]], boolean)[0] for i in (1, 2))
-        assert bounded_cover(cells[:3], boolean)[0]
-        assert bounded_cover([cells[5]], boolean)[0]
-        assert not bounded_cover([cells[0]], boolean)[0]
-        assert bounded_cover([cells[0], cells[5]], boolean)[0]
-        assert not bounded_cover(cells[3:5], boolean)[0]
+        check(all(not bounded_cover([cells[0], cells[i]], boolean)[0] for i in (1, 2)))
+        check(bounded_cover(cells[:3], boolean)[0])
+        check(bounded_cover([cells[5]], boolean)[0])
+        check(not bounded_cover([cells[0]], boolean)[0])
+        check(bounded_cover([cells[0], cells[5]], boolean)[0])
+        check(not bounded_cover(cells[3:5], boolean)[0])
     cells2, size2 = bounded_cells([infb, finb], 2, 1)
     # E A detects finitely many b's in this direction only.
-    assert bounded_cover(cells2[::-1])[0]
-    assert not bounded_cover(cells2)[0]
-    assert bounded_cover(cells2, True)[0]
+    check(bounded_cover(cells2[::-1])[0])
+    check(not bounded_cover(cells2)[0])
+    check(bounded_cover(cells2, True)[0])
     for d, a in zip(cells2, [infb, finb]):
         for t, (s, p) in d.items():
-            assert direct_live(a, s, p)
-            assert t == shape(s, p, 2, 1)
+            check(direct_live(a, s, p))
+            check(t == shape(s, p, 2, 1))
     print('Büchi products:', bchecks, '| finite congruences:', size, size2,
           '| shared-source and polarity checks passed')
 
@@ -784,12 +790,12 @@ def tests():
         for k, m in ((1, 2), (2, 2), (3, 1)):
             if cmp((v, ''), (p, ''), k - 1, m):
                 q = p * (2 ** (k*m) + m + 1)
-                assert cmp((q + p + q, ''), (q + v + q, ''), k, m)
+                check(cmp((q + p + q, ''), (q + v + q, ''), k, m))
                 count += 1
         for q in ('a', 'b', 'ba'):
             for k, m in ((1, 2), (2, 2), (3, 1)):
                 if cmp((v, q), ('', p), k - 1, m):
-                    assert cmp(('', p), (p * m + v, q), k, m)
+                    check(cmp(('', p), (p * m + v, q), k, m))
                     count += 1
     print('finite insertion and infinite final-gap tests:', count)
 
@@ -802,9 +808,9 @@ def tests():
         for m in (1, 2):
             J = ''
             for u, t, r in order:
-                assert set(t) == set(F)
+                check(set(t) == set(F))
                 target = (F * m + J + u, t)
-                assert cmp(('', F), target, 2, m)
+                check(cmp(('', F), target, 2, m))
                 J += u + t + r
     print('synchronized exits: 6 orders, 2 budgets, 3 branches')
     check_phases()

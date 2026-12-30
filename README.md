@@ -1,13 +1,13 @@
 # Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words
 
 Qian Peng and Peiwei Wu  
-December 30, 2026
+December 30, 2026 · v1.0.3 · [Concept DOI](https://doi.org/10.5281/zenodo.25777863)
 
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au).
 
 [Manuscript source](main.tex) · [Finite checks](verify.py) · [Citation](CITATION.cff)
 
-The [published preprint](https://doi.org/10.5281/zenodo.25778613) contains the original covering result. This expanded source includes the uniform tree theorem, the optimal Boolean test count and the extension to successor with or without a first-position predicate. The published PDF predates these additions.
+The [v1.0.1 preprint](https://doi.org/10.5281/zenodo.25778613) contains the original covering result. This expanded source includes the uniform tree theorem, the optimal Boolean test count and the extension to successor with or without a first-position predicate. The published PDF predates these additions.
 
 ## Results
 
@@ -17,15 +17,29 @@ Theorem B computes tests before seeing any tree. They preserve existence of a so
 
 Section 6.4 extends Theorems A and B and the optimal test count to order with successor, with or without a first-position predicate. At level one the two signatures differ. A forward window avoids revealing the beginning of the word. Section 6.5 also permits comparisons and agreements at levels $1$ and $k$ in one tree in each of the three signatures, and computes the least common quantifier bound. Section 6.6 allows all three levels $1,2,3$ together, again in each fixed signature. Theorem C treats regular families of finite-sort trees with nondecreasing indices, including a cut that is erased at low indices and respected at higher ones.
 
+## Lean 4.35.0 companion
+
+The separate archive `Omega-lean4-stage1-v103.tar.gz` contains the Stage-1 sources and two sets of retained evidence. The proofs cover positive level-one decisions on arbitrary Büchi inputs, complementation, formula compilation, Proposition 2.3, Lemmas 2.4 and 10.1, and existence of uniform tests for same-level trees. The minimizer needs a sufficient upper bound as input. Obtaining this bound in general and the full procedures of Theorems A, B and C remain outside this formalization. See `SCOPE.md` in the archive for the remaining prerequisites.
+
+Extract the archive into an empty directory beside the manuscript directory `upstream`. From the directory containing `roots.txt` run
+
+```sh
+shasum -a 256 -c SHA256SUMS
+python3 -IB -W error verify_evidence.py
+python3 -IB -W error check_scope.py ../upstream/main.tex
+```
+
+The first script checks the retained evidence with Python and XZ. The second checks the manuscript and statement index against the reviewed scope. It accepts this source and the recorded v1.0.2 baseline. These checks do not rerun a Lean kernel.
+
 ## Checking and building
 
 The source distribution requires Python 3.8 or later for the finite checks. The script uses only the standard library. To verify this distribution and run the checks from its root, use
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt
-OMP_NUM_THREADS=1 python3 -IB -W error verify.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -IB -W error verify.py
 ```
 
-The script compares bounded games with atomic diagrams, checks Büchi transition effects on ultimately periodic words and exercises rotation, insertion, simultaneous exits, slot comparisons and shared branching. It also checks the Boolean minimum against exhaustive upset choices on small orders and compares acceptance before and after the successor coding on sample automata. The general proof-list search, exact test families and termination are proved in the paper. The program does not implement the unrestricted decision procedure.
+The same checks run with Python optimization enabled. The script compares bounded games with atomic diagrams, checks Büchi transition effects on ultimately periodic words and exercises rotation, insertion, simultaneous exits, slot comparisons and shared branching. It also checks the Boolean minimum against exhaustive upset choices on small orders and compares acceptance before and after the successor coding on sample automata. The general proof-list search, exact test families and termination are proved in the paper. The program does not implement the unrestricted decision procedure.
 
-The manuscript is self-contained in `main.tex`, including the bibliography. To build a PDF with Tectonic, use `tectonic main.tex`.
+The manuscript is self-contained in `main.tex`, including the bibliography. To build a PDF with Tectonic, use `SOURCE_DATE_EPOCH=0 tectonic --only-cached -Z deterministic-mode main.tex`.

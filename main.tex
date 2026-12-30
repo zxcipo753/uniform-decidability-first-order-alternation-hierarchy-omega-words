@@ -2888,9 +2888,29 @@ unbounded proof-list search, compute sufficient test families or
 certify the transfer to successor. Compact selection, soundness of
 cyclic references, completeness and termination are proved above.
 
+\section*{Formalization}
+\pdfbookmark[1]{Formalization}{formalization}
+The companion archive \texttt{Omega-lean4-stage1-v103.tar.gz} contains
+41 modules for Lean 4.35.0. For arbitrary B\"uchi automata over a finite
+alphabet, the formalization proves correctness of complementation,
+compilation of formulas into automata, and the positive level-one
+algorithms for covering, separation and membership. It proves
+Proposition~2.3 and Lemmas~2.4 and~10.1. For Theorem~B it proves
+that a single finite family of tests suffices for trees of every
+finite height at a fixed level. Given a sufficient upper bound,
+the verified minimization procedure finds the least such quantifier
+bound.
+
+The formalization does not compute the initial bound. The full
+unbounded decision procedures of Theorems~A, B and~C, Corollaries
+6.1--6.4, Proposition~7.1, Lemmas~8.1, 10.2 and~11.1, and the
+instantiation of the abstract arguments on the profinite word
+monoid remain outside its scope. The finite checks in
+\texttt{verify.py} are independent of the Lean proofs.
+
 \section*{Author contributions and use of AI}
 \pdfbookmark[1]{Author contributions and use of AI}{contributions}
-Qian Peng and Peiwei Wu conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \pdfbookmark[1]{References}{references}

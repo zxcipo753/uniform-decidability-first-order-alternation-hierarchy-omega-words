@@ -2,7 +2,7 @@
   "title": "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,13 +14,26 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Given a positive integer k and Büchi automata for K and a finite list of languages, we decide whether finitely many Σₖ[<] languages cover K with each member disjoint from at least one language on the list. The same algorithm handles the Boolean closure and constructs the covering sentences. Separation and membership follow at the input level. A rotation aligns two finite products for each continuation and permits all the required cuts in a single period.\n\nThe paper now constructs one finite family of tests that is exact for all finite rooted trees of comparisons and agreements at the given level, with prescribed automaton labels. It computes the least sufficient total quantifier bound for these families and the minimum number of positive tests in a Boolean separator. The results extend to successor with or without a first-position predicate at every input level. In each signature a single tree can also use edges at level one and the input level, or at the first three levels together.",
+  "description": "Given a positive integer k and Büchi automata for K and a finite list of languages, we decide whether finitely many Σₖ languages over the order signature cover K with each member disjoint from at least one language on the list. The same algorithm handles the Boolean closure and constructs the covering sentences. Separation and membership follow at the input level. A rotation aligns two finite products for each continuation and permits all the required cuts in a single period.\n\nThe paper now constructs one finite family of tests that is exact for all finite rooted trees of comparisons and agreements at the given level, with prescribed automaton labels. It computes the least sufficient total quantifier bound for these families and the minimum number of positive tests in a Boolean separator. The results extend to successor with or without a first-position predicate at every input level. In each signature a single tree can also use edges at level one and the input level, or at the first three levels together.\n\nThe Stage-1 Lean formalization covers positive level-one decisions for Büchi inputs, complementation, formula compilation, existence of uniform tests and minimization given a sufficient bound.",
   "language": "eng",
   "contributors": [
     {
       "name": "Peng, Qian",
       "orcid": "0009-0009-2486-2485",
       "type": "ContactPerson"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {
+      "scheme": "doi",
+      "relation": "isVersionOf",
+      "identifier": "10.5281/zenodo.25777863"
+    },
+    {
+      "scheme": "url",
+      "relation": "isSupplementTo",
+      "identifier": "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words"
     }
   ]
 }
