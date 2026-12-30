@@ -4,6 +4,7 @@
 shape and leq implement a bounded block game on finite words and lassos.
 bounded_cover combines finite game types with Büchi transition effects.
 matrix_masks computes two-block tests independently via atomic diagrams.
+The Boolean test count is checked against an exhaustive upset search.
 The general proof-list enumeration is given in the paper.
 """
 from functools import lru_cache
@@ -366,6 +367,7 @@ def check_phases():
             sandwiches += 1
             if t != f:
                 offdiag_sandwiches += 1
+    assert sandwiches and not offdiag_sandwiches
     # Slot cuts and concatenated cuts genuinely differ.
     assert q('ab' + 'a') == q('a' + 'ba') and q('ab') != q('a')
     for e in M:
@@ -411,6 +413,284 @@ def slot_check():
                            for r, s in splits(b))
                 total += 1
     print('slot cuts:', total, '| retagging changes at the high boundary')
+
+
+def threshold_tests(n, order, demand):
+    """Return the initial bit and nested upsets for a finite partial labeling.
+
+    The point numbers must be in a linear extension. None is unconstrained.
+    Only strict comparisons occur in order.
+    """
+    def solution(start):
+        # best[v] counts changes up to a constrained last point v.
+        best = {}
+        levels = []
+        for v in range(n):
+            earlier = [u for u in best if (u, v) in order]
+            if demand[v] is not None:
+                best[v] = max([int(start != demand[v])] +
+                              [best[u] + (demand[u] != demand[v])
+                               for u in earlier])
+            levels.append(max([best.get(v, 0)] + [best[u] for u in earlier]))
+        return start, [{v for v in range(n) if levels[v] >= a}
+                       for a in range(1, max(levels, default=0) + 1)]
+
+    return min(map(solution, (0, 1)), key=lambda item: len(item[1]))
+
+
+def check_minimum():
+    """Independently try arbitrary (not necessarily nested) upset subsets.
+
+    A Boolean function on the selected inputs exists precisely when each
+    oppositely prescribed pair has different input vectors.
+    """
+    count = 0
+    for n in range(5):
+        pairs = list(combinations(range(n), 2))
+        for bits in product((0, 1), repeat=len(pairs)):
+            order = {e for e, bit in zip(pairs, bits) if bit}
+            if any((u, w) not in order for u, v in order
+                   for t, w in order if t == v):
+                continue
+            upsets = [set(i for i, b in enumerate(a) if b)
+                      for a in product((0, 1), repeat=n)
+                      if all(a[x] <= a[y] for x, y in order)]
+            cuts = [{(x, y) for x, y in pairs if (x in U) != (y in U)}
+                    for U in upsets]
+            for demand in product((None, 0, 1), repeat=n):
+                b, tests = threshold_tests(n, order, demand)
+                assert all(U in upsets for U in tests)
+                assert all(V <= U for U, V in zip(tests, tests[1:]))
+                assert all(d is None or d == (b + sum(i in U for U in tests)) % 2
+                           for i, d in enumerate(demand))
+                need = {(x, y) for x, y in pairs
+                        if {demand[x], demand[y]} == {0, 1}}
+                for size in range(len(tests)):
+                    assert not any(need <= set().union(*chosen)
+                                   for chosen in combinations(cuts, size))
+                count += 1
+    print('Boolean test minimum vs arbitrary upsets:', count, 'instances')
+
+
+def check_branching():
+    """Compare shared and separate middle choices on a two-leaf tree."""
+    root, p, q = lasso('', 'c'), lasso('', 'ca'), lasso('', 'cb')
+    middle = [p, q]
+
+    def possible(leaves):
+        return any(cmp(root, y, 1, 1) and
+                   all(cmp(y, leaf, 1, 1) for leaf in leaves)
+                   for y in middle)
+
+    assert possible([p]) and possible([q]) and not possible([p, q])
+    assert possible([p, p])
+    # On a mixed path, separate choices of truth vectors can even
+    # make the same two middle candidates pass incompatible edges.
+    low = lambda y: cmp(p, y, 1, 1)
+    high = lambda y: cmp(y, q, 2, 1)
+    assert any(map(low, middle)) and any(map(high, middle))
+    assert not any(low(y) and high(y) for y in middle)
+    print('branching: shared middle and incompatible path choices')
+
+
+def check_aligned_exits():
+    """A bounded two-exit calculation above the trivial phase level.
+
+    Ordinary blocks stand in for the period factors. The checks use only
+    the one-position-per-round game, not the full logical comparisons.
+    """
+    e = 'ababab'
+    exits = [(e, e, e), (e, 'abaabab', e)]
+    F = ''.join(prefix + loop + suffix for prefix, loop, suffix in exits)
+    source = lasso('', F)
+    J = ''
+    for prefix, loop, suffix in exits:
+        # At level two the three factors have identical bounded types.
+        assert all(shape(w, '', 2, 1) == shape(e, '', 2, 1)
+                   for w in (prefix, loop, suffix, F))
+        rest = F[len(J) + len(prefix) + len(loop) + len(suffix):]
+        child, after = lasso('', loop), lasso(suffix + rest, F)
+        assert cmp(child, after, 2, 1) and cmp(after, child, 2, 1)
+        # Same alphabet, but a different first letter spoils the comparison.
+        wrong = lasso('b' + suffix + rest, F)
+        assert scatter(*wrong, 1) == scatter(*child, 1)
+        assert not cmp(wrong, child, 2, 1)
+        assert cmp(lasso(prefix, loop), lasso(F[len(J):], F), 3, 1)
+        assert cmp(source, lasso(F + J + prefix, loop), 4, 1)
+        J += prefix + loop + suffix
+    print('level-four exits: two aligned cuts and mismatched suffix controls')
+
+
+def graph_game(m):
+    """Bounded game via interval types, independently of the rank cutoff.
+
+    A descriptor records the selected letters and all intervening interval
+    types one round down. Appending a letter either extends the last gap
+    or selects the letter and starts a fresh gap.
+    """
+    @cache
+    def empty(k):
+        return frozenset({('', (empty(k-1),))}) if k else 0
+
+    @cache
+    def extend(T, a, k):
+        if not k:
+            return 0
+        out = set()
+        for w, gaps in T:
+            out.add((w, gaps[:-1] + (extend(gaps[-1], a, k-1),)))
+            if len(w) < m:
+                out.add((w + a, gaps + (empty(k-1),)))
+        return frozenset(out)
+
+    @cache
+    def infinite(x, start, k):
+        if not k:
+            return 0
+        s, p = x
+        out = {('', (infinite(x, start, k-1),))}
+        todo = [(start, '', (), empty(k-1))]
+        seen = set()
+        while todo:
+            state = todo.pop()
+            if state in seen:
+                continue
+            seen.add(state)
+            j, w, gaps, current = state
+            a = (s + p)[j]
+            h = j + 1 if j + 1 < len(s + p) else len(s)
+            todo.append((h, w, gaps, extend(current, a, k-1)))
+            if len(w) < m:
+                new = gaps + (current,)
+                # Stop after this marker, or prepare to choose another.
+                out.add((w + a, new + (infinite(x, h, k-1),)))
+                if len(w) + 1 < m:
+                    todo.append((h, w + a, new, empty(k-1)))
+        return frozenset(out)
+
+    @cache
+    def implies_type(T, U):
+        if T == U:
+            return True
+        replies = {}
+        for w, g in U:
+            replies.setdefault(w, []).append(g)
+        return all(any(all(implies_type(b, a) for a, b in zip(g, h))
+                       for h in replies.get(w, ())) for w, g in T)
+
+    def compare(x, y, k):
+        return implies_type(infinite(x, 0, k), infinite(y, 0, k))
+
+    return compare
+
+
+def check_mixed_exits():
+    """Test both orders of a level-two and a level-three block."""
+    one, two = graph_game(1), graph_game(2)
+    for blocks in permutations([(2, 'a', 'b', 'a'), (3, 'b', 'ab', 'a')]):
+        F = ''.join(u + t + r for _, u, t, r in blocks)
+        before = ''
+        for i, u, t, r in blocks:
+            assert cmp((u, t), (F[len(before):], F), i - 1, 1)
+            source, target = ('', F), (F * 2 + before + u, t)
+            assert cmp(source, target, i, 1) and one(source, target, i)
+            # With two positions the same concrete target can fail.
+            assert two(source, target, i) == (i == 2)
+            # Dropping a recurrent letter works only at the lower exit.
+            assert cmp(('', F), (F * 2 + before + u, 'b'), i, 1) == (i == 2)
+            before += u + t + r
+    # A single ordinary turn cannot in general replace the powered prefix.
+    F = 'babaaba'
+    assert not cmp(('', F), (F + 'b', 'ab'), 3, 1)
+    assert not one(('', F), (F + 'b', 'ab'), 3)
+    print('mixed exits: both orders, two budgets, recurrent-letter and prefix controls')
+
+
+def check_successor_code():
+    """Test the two coding maps on a counter and a nondeterministic automaton."""
+    counter = (3, {0}, {0}, {(i, c): {(i + (1 if c == 'a' else -1)) % 3}
+                            for i in range(3) for c in 'ab'})
+    finite_b = (2, {0}, {1}, {(0, 'a'): {0, 1}, (0, 'b'): {0}, (1, 'a'): {1}})
+    automata = counter, finite_b
+
+    @cache
+    def label(w):
+        return (frozenset(w),) + tuple(effect(a, w) for a in automata)
+
+    def times(x, y):
+        return (x[0] | y[0],) + tuple(mul(a, b) for a, b in zip(x[1:], y[1:]))
+
+    def idem(x):
+        return times(x, x) == x
+
+    @cache
+    def distance(T):
+        lengths = [1]
+        for c in 'ab':
+            v = label(c)
+            U = frozenset({v} | {times(u, v) for u in T})
+            if not any(map(idem, U)):
+                lengths.append(1 + distance(U))
+        return max(lengths)
+
+    D = distance(frozenset())
+
+    def hit(w):
+        return any(idem(label(w[i:j])) for j in range(1, len(w) + 1)
+                   for i in range(j))
+
+    assert all(hit(''.join(w)) for w in product('ab', repeat=D))
+    assert any(not hit(''.join(w)) for w in product('ab', repeat=D - 1))
+    @cache
+    def witness(window):
+        return next((window[:j] for j in range(1, D + 1)
+                     if idem(label(window[:j]))), '')
+
+    # For fixed d, each kind of input window must determine a block of
+    # tagged letters. Check this across different positions and lassos.
+    ahead, initial = {}, {}
+    count = overlaps = 0
+    for s, p in product(words(3), words(3)):
+        if not p:
+            continue
+        split, end = len(s), len(s) + len(p)
+        # Include positions on both sides of the stem-period boundary.
+        limit = end + D + len(p)
+        x = sample(s, p, limit + 2*D)
+        marks = [witness(x[i:i+D]) for i in range(limit + D)]
+        for i in range(limit):
+            assert any(marks[i:i+D])
+            overlaps += sum(bool(marks[j])
+                            for j in range(i + 1, i + len(marks[i])))
+        for d in (1, 2, D + 2, 3*D):
+            chunks = [marks[i]*d + x[i] for i in range(limit + D)]
+            stem = ''.join(chunks[:split])
+            period = ''.join(chunks[split:end])
+            expanded = ''.join(chunks)
+            assert expanded == sample(stem, period, len(expanded))
+            for n, _, final, tr in automata:
+                for start in range(n):
+                    aut = n, {start}, final, tr
+                    assert direct_live(aut, s, p) == direct_live(aut, stem, period)
+            pos = 0
+            for i in range(limit):
+                stop = pos + len(chunks[i])
+                fwd = tuple(expanded[j:j+d+1] for j in range(pos, stop))
+                assert all(len(w) == d+1 for w in fwd)
+                right = x[i:i+2*D]
+                assert ahead.setdefault((d, right), fwd) == fwd
+                pos = stop
+            # Recover backward tags by a fixed prefix and a shift.
+            prefix = tuple((expanded[j], expanded[:j]) for j in range(d))
+            assert initial.setdefault((d, x[:2*D]), prefix) == prefix
+            shifted = prefix + tuple((w[-1], w[:-1]) for i in range(limit)
+                                     for w in ahead[d, x[i:i+2*D]])
+            assert shifted == tuple((expanded[j], expanded[max(0, j-d):j])
+                                    for j in range(pos+d))
+            count += 1
+    assert overlaps
+    print('successor windows:', count, 'expansions, least window', D,
+          'with overlapping factors and both tag directions')
 
 
 def tests():
@@ -529,6 +809,11 @@ def tests():
     print('synchronized exits: 6 orders, 2 budgets, 3 branches')
     check_phases()
     slot_check()
+    check_branching()
+    check_aligned_exits()
+    check_mixed_exits()
+    check_minimum()
+    check_successor_code()
     print('OK')
 
 

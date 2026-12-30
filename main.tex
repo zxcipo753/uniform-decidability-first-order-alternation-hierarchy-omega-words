@@ -19,13 +19,13 @@
 \newcommand{\Pos}{\mathcal{P}}
 \newcommand{\co}{\operatorname{co}}
 \newcommand{\Inf}{\operatorname{inf}}
-\newcommand{\paths}{\operatorname{paths}}
+\newcommand{\br}{\operatorname{Br}}
+\newcommand{\rooted}{\operatorname{Root}}
+\newcommand{\tests}{\mathcal F}
 \newcommand{\Id}{\operatorname{id}}
 \newcommand{\doi}[1]{\unskip\newline\href{https://doi.org/#1}{\mbox{\nolinkurl{doi:#1}}}}
 \newcommand{\sect}[1]{Section~\ref{#1}}
 \newcommand{\sects}[2]{Sections~\ref{#1}--\ref{#2}}
-\newcommand{\yes}{\textsc{yes}}
-\newcommand{\no}{\textsc{no}}
 \setlength{\emergencystretch}{1.6em}
 \clubpenalty=10000
 \widowpenalty=10000
@@ -33,7 +33,7 @@
 \raggedbottom
 
 \title{Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words}
-\author{Qian Peng\thanks{Corresponding author: \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
 \date{December 30, 2026}
 
 \makeatletter
@@ -47,19 +47,26 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Given a positive integer \(k\) and B\"uchi automata for \(K,L_1,\ldots,L_s\),
-we decide whether \(K\) has a finite cover by \(\Sig_k[<]\) languages
-such that each member misses at least one \(L_i\). The same algorithm
-works for the Boolean closure \(\BS_k[<]\). It returns a list of
-sentences on positive instances, yielding separation and membership
-at the input level. For a negative instance, one point in a compact
-space of infinite words must satisfy several comparisons simultaneously.
-We show how to realize their different continuations within a single
-period. A rotation of the period aligns two finite products at level
-\(k-2\) when \(k\ge2\). This reduces the remaining conditions to
-realizability of regular families of finite comparison trees, for
-which we give a finite proof system. At level one the construction
-dispenses with the alignment condition.
+Given a positive integer \(k\) and B\"uchi automata for
+\(K,L_1,\ldots,L_s\) on infinite words, we decide whether finitely many
+\(\Sigma_k[<]\) languages cover \(K\) with each member disjoint
+from some \(L_i\). We do the same for the Boolean closure and
+construct the covering sentences. One forbidden language gives
+separation, and taking the complement of \(K\) gives membership.
+The algorithm computes a finite family of tests that preserves
+realizability of every finite tree of level-\(k\) comparisons
+and agreements between prescribed automaton labels in the compact
+space of infinite words. We compute the least sufficient bound on
+the number of quantifiers per prenex test and the minimum number
+of positive tests in a Boolean separator. These conclusions extend
+to successor, with or without a predicate for the first position.
+In each signature one tree can also mix levels \(1\) and \(k\),
+or the first three levels together. The main difficulty is that several
+continuations must start at the same point of the compact space.
+For \(k\ge2\), rotating a period aligns two finite products
+per continuation at level \(k-2\). This lets us put all the
+required cuts in one period and certify them by finite comparison
+trees with a distinguished cut. At level one no alignment is needed.
 \end{abstract}
 
 \section{The problem and the result}\label{intro}
@@ -91,7 +98,8 @@ Boolean closure. Given \(K,L_1,\ldots,L_s\subseteq A^\infty\), a
       \forall a\in\{1,\ldots,t\}\ \exists i\in\{1,\ldots,s\}\quad
                        L(\varphi_a)\cap L_i=\varnothing .
 \]
-The avoided index can vary with the sentence.
+The avoided index can vary with the sentence. Both lists may be
+empty. We allow the constants true and false.
 
 \begin{mainthm}\label{main}
 One terminating algorithm takes as input \(A\), B\"uchi automata for
@@ -111,49 +119,83 @@ of \(b\) nevertheless form a cover. A negative witness must have
 
 \subsection{Background and the obstruction on infinite words}
 
-Perrin and Pin~\cite[Theorem~4.1]{PerPin} give the level correspondence
-on infinite words; we give the marked-product argument with the gap
-conventions needed here. Pierron, Place and Zeitoun~\cite{PPZ} decided \(\Sig_2\)- and
-\(\Sig_3\)-separation and \(\BS_2\)-membership on infinite words.
-In particular \(\Sig_3\)-membership follows. Kufleitner and
-Walter~\cite{KW} treated \(\BS_2\)-membership via the alphabetic topology.
-Place and Zeitoun~\cite{PZ} decided separation by unrestricted first-order logic.
-Place and Zeitoun~\cite[Remark~7.9]{PZSucc} also state that covering and
-separation extend to \(\Sig_1\), \(\BS_1\), \(\Sig_2\), \(\BS_2\) and
-\(\Sig_3\) on infinite words, and their Theorem~7.6 reduces successor
-enrichment to the underlying covering problem.
-The alternation problem in two-variable logic studied by Henriksson
-and Kufleitner~\cite{HK} imposes a different syntactic restriction.
-Here the level is part of the input and the number of variables is
-unrestricted.
+Perrin and Pin~\cite[Theorem~4.1]{PerPin} relate alternation to
+marked products on infinite words. Pierron, Place and
+Zeitoun~\cite{PPZ} decided \(\Sig_2\)- and \(\Sig_3\)-separation
+and \(\BS_2\)-membership there. They already use unbounded
+alternating chains for Boolean separation. Kufleitner and
+Walter~\cite{KW} treated \(\BS_2\)-membership via the alphabetic
+topology. Place and Zeitoun~\cite[Remark~7.9]{PZSucc} state
+that covering and separation extend to \(\Sig_1,\BS_1,\Sig_2,
+\BS_2,\Sig_3\). Theorem~\ref{main} handles the positive and
+Boolean fragments at every input level, including Boolean covering at
+level three and positive covering at level four. We also allow
+successor with or without a first-position predicate. For the
+latter distinction at level one we use a forward window that
+does not reveal the beginning of the word.
 
-For finite words, Peng and Wu~\cite{PW} use graded trees of comparisons
-for the dot-depth and Straubing--Th\'erien hierarchies. Their treatment
-of group bases~\cite{PWG} works relative to a test for the basis.
-Related finite-word work includes the half-level method of Li and
-ChatGPT~\cite{Li} and the independent dot-depth result of Wu and
-Zhao~\cite{WZ}. We adapt the tree grades and uniform bounds of~\cite{PW}
-and the use of two precisions and repeated cut lifting in~\cite{Li}.
-We prove the finite results needed here, including the case of a
-comparison that first ignores and later respects a cut. No decision
-theorem from these preprints is used as a premise.
+There are two other ways to vary the problem. With no bound on
+alternation, Place and Zeitoun~\cite[Theorem~8.1]{PZ} decide
+first-order separation, and Colcombet, van Gool and
+Morvan~\cite{CGM} give first-order covering even for countable
+ordinal words. Henriksson and Kufleitner~\cite{HK} study alternation
+with two variables. Our sentences may use arbitrarily many variables
+but must respect the supplied block bound.
 
-For infinite words, lifting a cut leaves another infinite word. Reversing
-a comparison makes that remainder the next source. The difficulty is to
-choose one period for the original source while allowing different
-remainders for different comparisons. In \sect{rotation} we compare
-the new period to a rotation of the old one. Two cuts then align the
-periods two levels down. Only two finite products at each exit must
-have a common type. In \sects{profiles}{search} we place the exits
-in consecutive blocks of a single repeating word. Boolean closure
-requires paths of arbitrary length, which we describe by regular
-languages. \sects{rules}{existence} prove the finite tree theorem
-that makes these descriptions effective.
+On finite words the common witness at a branching vertex already
+appears in Place's \(\Sigma\)-trees~\cite[Section~IV]{Place}.
+The half-level construction of~\cite{Li} uses comparison trees,
+repeated cut lifting and two precisions. Wu and Zhao~\cite{WZ}
+obtain decidability for finite-word dot-depth via pointlike sets.
+Independently and contemporaneously, Barloy, Cadilhac, Paperman
+and Straubing~\cite[Theorems~1.1 and~5.2]{BCPS} give covering
+algorithms at all positive half and full levels for quotienting
+Boolean bases of finite idempotent index, given separation at
+the base or first half level. Their finite-word trees allow different levels on
+different edges, including bidirected comparisons.
+
+Our finite-word papers treat integer levels of dot-depth and
+Straubing--Th\'erien by graded trees~\cite{PW} and group bases
+relative to a basis test~\cite{PWG}. We use the grades and
+uniform bounds of~\cite{PW} and adapt its finite-model stopping
+test to infinite words. Our main tree theorem uses one input
+level on infinite words. Corollary~\ref{twolayers} also allows
+level-one edges, and Corollary~\ref{firstthree} permits the first
+three levels together. The auxiliary trees for finite factors
+need a cut that can be ignored on the first edges and respected
+on later ones. We prove the necessary results for this convention.
+No decision theorem from these preprints is a premise.
+
+\paragraph{Where the infinite tail enters.}
+After a cut of an infinite word, the right factor is again infinite.
+Reversing a comparison at the next lower level makes this remainder
+the new source. A separate period for each continuation would lose
+the common source. To see the issue, consider a root with one child
+that itself has two children. Even if the two root-to-leaf paths can
+be realized from the same root, they may use different words at the
+middle vertex. For example, at level one start at \(c^\infty\),
+allow either \((ca)^\infty\) or \((cb)^\infty\) at the middle
+vertex, and require one of these words at each of two leaves,
+in the indicated order. Both paths work, but neither middle choice
+can reach both leaves, by the tests for \(a\) and \(b\). We keep
+the entire subtree at that vertex together.
+
+For \(k\ge2\) the rotation argument in \sect{rotation} reduces the
+compatibility of all the cuts to agreement of two finite products
+per exit at level \(k-2\). One product precedes a child period.
+The other begins the suffix that must be absorbed after it.
+\sects{profiles}{certificate} turn these conditions into a finite
+certificate for a regular family of trees. In \sect{search} we
+match such certificates against finite families of logical tests.
+The resulting finite structure works for all tree sizes at once.
+\sects{rules}{existence} supply the finite comparison theorem
+needed to check the certificates.
 
 \section{Tests on two compact spaces of words}\label{compact}
 
-For \(A=\varnothing\) there are no infinite words and the empty cover
-suffices. Henceforth \(A\ne\varnothing\). Write \(1\) for the empty
+For \(A=\varnothing\) there are no infinite words. The empty cover,
+the constant false separator and the empty test family suffice.
+Henceforth \(A\ne\varnothing\). Write \(1\) for the empty
 finite word. We distinguish two compact spaces.
 \begin{itemize}
 \item \(W\) is the closure of \(A^*\) in the product of all its finite
@@ -162,7 +204,8 @@ limit points as well as ordinary finite words.
 \item \(X\) is the closure of \(A^\infty\) in the truth coordinates
 of all regular languages of infinite words.
 \end{itemize}
-Both products have countably many finite discrete coordinates up to
+The coordinates can distinguish two different ordinary infinite words
+by a prefix. Both products have countably many finite discrete coordinates up to
 renaming. Diagonal extraction gives compact metrizable spaces.
 Every ordinary finite word is isolated in \(W\). A regular language
 extends to a clopen set in the appropriate space, denoted by the
@@ -272,7 +315,8 @@ the resulting sentences in prenex form. Thus the two families on \(X\)
 are precisely the clopen extensions of the \(\Sig_i[<]\) and
 \(\BS_i[<]\) languages.
 
-The positive tests form a lattice. They are closed under quotients by
+The positive tests form a lattice by the formula description.
+They are closed under quotients by
 fixed finite words by the ordered-sum argument. They are also closed
 under ordinary concatenation of compatible sorts. For a nonempty
 finite left factor, guess its last letter and use the corresponding
@@ -386,7 +430,9 @@ labels and \(N\) the finite set of infinite labels, with its left
 from every starting state. Denote the label maps by \(\mu,\nu\).
 Then \(\nu(sx)=\mu(s)\nu(x)\). For a nonempty label \(m\) let
 \(\Inf(m)\) be the label of infinite iteration, computed in the finite
-loop graphs. All label fibers are clopen.
+loop graphs. All label fibers are clopen. We can retain all bit vectors as
+prospective labels in \(N\), since feasibility tests discard unused
+ones. Throughout, a region specified by labels means a union of fibers.
 
 \begin{proposition}\label{bad}
 Failure of positive covering is equivalent to the existence in \(X\)
@@ -431,6 +477,38 @@ therefore has constant truth vector. Compactness of the product of
 the sets gives a tuple agreeing on all tests at once.
 \end{proof}
 
+\subsection{One family of tests for all trees}\label{model}
+
+Fix the automata and \(k\). An infinite-word query is a finite
+nonempty rooted tree with vertex labels in \(N\). Each edge from
+a parent to a child asks for \(\le_k\) or \(\sim_k\). A solution
+in \(X\) assigns one point of the prescribed label to each vertex.
+The root is free. Each vertex must use the same point for all
+its incident edges. For a finite family \(\tests\) of positive
+tests let \(V(\tests)\) consist of the pairs
+\[
+         \bigl(\nu(x),\{\varphi\in\tests:x\models\varphi\}\bigr)
+                  \qquad (x\in A^\infty).
+\]
+Using \(X\) instead gives the same pairs by density. Interpret
+comparison by inclusion of the second coordinates and agreement
+by equality.
+
+\begin{mainthm}[Uniform tests on infinite words]\label{modelthm}
+Given the automata and \(k\ge1\), one can compute a finite
+\(\tests\subseteq\Sig_k[<]\) such that every infinite-word query
+has a solution in \(V(\tests)\) if and only if it has a solution
+in \(X\). All edges use the same level \(k\). One can also compute
+the least total quantifier bound \(r\) for which taking all prenex
+tests at that level with at most \(r\) quantifiers suffices.
+\end{mainthm}
+
+The quantifier bound applies to the tests used in the structure.
+Combining those tests into one sentence may increase its length
+and its number of quantifiers. The theorem decides feasibility
+with prescribed labels. It need not lift a particular choice of
+finite truth vectors to a solution preserving those vectors.
+
 \section{Cofinal cuts and rotation of a period}\label{rotation}
 
 For an idempotent \(p\ne1\), a cut of \(p^\infty\) can occur
@@ -438,7 +516,8 @@ arbitrarily far along an approximating word. We first bring all the
 specified cuts into a single copy of \(p\) in the finite sort.
 
 \begin{lemma}[Cofinal completion]\label{cofinal}
-For a finite or countable sequence of successive cuts of \(p^\infty\)
+Let \(p^2=p\ne1\). For a finite or countable sequence of successive
+cuts of \(p^\infty\)
 let \(u_i\) be the cumulative prefixes, \(z_i\) the remaining tails
 and \(t_{ij}\) the intervening factors. Thus \(u_j=u_i t_{ij}\) and
 \(z_i=t_{ij}z_j\) for \(i<j\), with coherent intervening products.
@@ -518,6 +597,7 @@ At level \(d-1\), use brackets for classes and write \(E=[f]\),
 \[
                    E=[a]Q[c],\qquad Q=E Q E.
 \]
+Here \(Q=EQE\) also gives \(EQ=QE=Q\).
 In every separating finite aperiodic quotient,
 \(E=(E[a]E)Q(E[c]E)\) in the local monoid with identity \(E\).
 Every factor of the identity in a finite monoid is a unit. Indeed
@@ -543,19 +623,24 @@ In all cases \eqref{ins} at \(i\) yields
 \end{proof}
 
 \begin{example}\label{prefixex}
-The identities \(ur=p\) and \(rp=r\) alone do not imply \(pu=u\):
-take \(p=(ab)^\omega\), \(u=a\), and
+The identities \(ur=p\) and \(rp=r\) alone do not imply \(pu=u\).
+Take \(p=(ab)^\omega\), \(u=a\), and
 \(r=\lim_{d\to\infty} b(ab)^{d!-1}\), where eventual periodicity gives
 the limit in every finite quotient, \(ur=p\) and \(rp=r\), while \(pu\)
 contains \(b\) and \(u\) does not. To witness all hypotheses of the
 rotation lemma at index \(1\), take distinct letters \(a,c\) with
-\(f=b=u=a^\omega\) and \(p=r=(a^\omega c)^\omega\); then \(up=p\),
+\(f=b=u=a^\omega\) and \(p=r=(a^\omega c)^\omega\). Then \(up=p\),
 \(rp=r\), \(bf=b\), \(bf^\infty\le_1 p^\infty\), and \(f\le_1 ru\),
 whereas \(pu\) contains \(c\) and the intervening idempotent \(t=f\)
 avoids \(c\).
 \end{example}
 
 \subsection{A common phase two levels down}\label{phase}
+
+The prefix \(u\) in Lemma~\ref{turn} need not be absorbed by
+\(p\) on the left. Normalizing that prefix in the comparison
+\(b\le_i u\) would change the target. Instead we normalize the
+cut used to rotate back, and only compare the resulting classes.
 
 Suppose \(k\ge2\). Put \(\ell=k-1\), \(j=k-2\), and write brackets
 for classes modulo \(\sim_j\). For a nonempty idempotent \(p\)
@@ -568,7 +653,8 @@ Any cut \(p=ab\) gives a normalized cut \(u=pa,\ v=bp\), with
 Indeed, let \(q=vu=cd\) with \(qc=c,\ dq=d\). If \(v=cz\)
 and \(d=zu\), then \(dc=zuc\) comes from \(p=(uc)z\).
 If \(u=zd\) and \(c=vz\), then \(dc=dvz\) comes from \(p=z(dv)\).
-These exhaust the possibilities by comparability of cuts. Normalizing
+These exhaust the possibilities by comparability of cuts.
+Normalizing
 squares the opposite product, leaving this idempotent fixed. Conversely
 \(p\) is a rotation of \(q\).
 
@@ -597,6 +683,7 @@ For \(j=0\) take \(f=ff\). We obtain
                         [A]=[r],\qquad [B]=[pu].
  \end{gathered}
 \end{equation}
+Indeed \(q r=r,\ (pu)q=pu,\ r(pu)=q,\ (pu)r=p\).
 The last line follows from uniqueness of normalized inverse pairs
 between \([f]=[q]\) and \(e\). In particular \([bA]=[ur]=e\).
 Lift the cut \(f=A g B\le_\ell q\) to get
@@ -621,9 +708,11 @@ descendants, with incoming index \(i\) understood. Repeated children
 are allowed. We will use the following theorem.
 
 \begin{mainthm}[Finite demands]\label{finite}
-Given a regular language of comparison trees over fixed finite label
-and index sets, it is semidecidable that \emph{every} tree of the
-language has a realization. The same holds for two successive slots,
+Given a finite labeling morphism, a finite index set and a regular
+language of comparison trees, it is decidable whether \emph{every}
+tree of the language has a realization in \(W\). On success one
+can produce a finite proof list, and on failure an unrealizable
+tree and finitely many tests witnessing the failure. The same holds for two successive slots,
 where labels record the two monoid values and emptiness bits. In this
 case, for a specified \(j\ge1\), comparisons at indices at most \(j\)
 compare the concatenations after erasing the cut. Higher indices compare
@@ -631,15 +720,28 @@ the two slots separately. There is no bound on the size of the trees
 in the query.
 \end{mainthm}
 
-We prove Theorem~\ref{finite} in \sects{rules}{existence}. A regular
-tree language here can be read by a bottom-up automaton with a regular
+For the failure search, enumerate query trees together with finite
+families of positive tests at their edge indices. Check if the tree
+can be labeled consistently with the comparisons on just those
+tests. All joint truth vectors with a given label are computable
+by regular operations on ordinary words, using erasure or the two
+slot projections as appropriate. By clopenness and density the
+same vectors occur in the compact space. At a fixed tree, if every
+finite test passes, the closed conditions on its finitely many
+vertices have the finite intersection property. Thus a failed tree
+always has a finite witness. Run this search in parallel with the
+proof-list search of \sects{rules}{existence}. Only the latter is
+needed for Theorem~\ref{modelthm}.
+
+A regular tree language here can be read by a bottom-up automaton with a regular
 condition on the list of child states. We may order siblings arbitrarily
 and use an encoding by first child and next sibling. The queries allow
 all the required orders.
 
 \subsection{Profiles and products}
 
-For \(k\ge2\) call \(\ell,k\) the high indices. For \(k=1\) use only
+For \(k\ge2\) retain \(\ell=k-1,\ j=k-2\) and call \(\ell,k\)
+the high indices. For \(k=1\) use only
 index \(1\). A \emph{profile} \(H\) has a root label \(\mu_H\)
 and one regular language of permitted branches for each high index,
 using only these indices. Its demands are all trees with that root
@@ -707,16 +809,15 @@ and reuse of witnesses. Exclude the upward cones of its finite
 forbidden basis to recognize the permitted branches. For each
 forbidden tree, bottom-up flags record which of its subtrees map
 at or below a vertex, recursively checking the higher markings.
-Thus the full profiles are regular. For successor strings use the same
-weak maps on chains labeled in \(N\). Equal steps reuse a point by
-reflexivity. For each forbidden chain, a finite automaton can guess the
-nondecreasing image positions, allowing several consecutive equal
-symbols at one position.
+Thus the full profiles are regular. The same argument applies to
+trees labeled in \(N\) with all edges at \(k\), including the
+incoming edge from a fixed \(x\in X\). In this case there is just
+one skeleton. Collapsed edges reuse a point by reflexivity.
 
 \begin{lemma}[Finite selection]\label{select}
 Each word has an open neighborhood throughout which all full profiles
-are contained in its own. The same holds for the language of nonempty
-strings on increasing paths above a point of \(X\). For a compact
+are contained in its own. The same holds for the label and language
+of \(k\)-branches realizable above a point of \(X\). For a compact
 family of tuples of such words, finitely many actual tuples dominate
 the entire family, coordinate by coordinate.
 \end{lemma}
@@ -749,7 +850,7 @@ and project any realization back to the requested slot.
 
 These trees form a regular query. One guesses the marked path and
 the pair names and checks the attached branches in their respective
-automata. Theorem~\ref{finite} semidecides universal realizability.
+automata. The affirmative search of Theorem~\ref{finite} certifies universal realizability.
 For each fixed path, compactness realizes all the demands at its
 vertices at once, since finite lists can be combined. The path
 criterion then gives the common class. Conversely, such a class
@@ -760,106 +861,106 @@ and then using compactness.
 
 \section{A finite certificate for infinite words}\label{certificate}
 
-For a profile \(H\) let \(\paths(H)\) be the language of label strings
-on a single permitted \(k\)-branch that is a path without additional
-branches. Include the empty string \(\varepsilon\). A path
-\emph{above} a word \(x\) lists only the successors in
-\(x\le_k x_1\le_k\cdots\le_k x_h\). Thus its length is \(h\).
-For strings of the same length, products of labels are taken
-coordinatewise, using the left action for the last, infinite label.
+For now every edge asks for \(\le_k\). We work with whole subtrees
+so that cutting at a vertex leaves the same cut available for all
+its children. A branch above a point omits the point itself and
+includes the first successor and all its descendants.
+
+For a label \(a\) and a tree language \(Y\), write \(\rooted(a,Y)\)
+for the trees with root label \(a\) and an arbitrary finite list
+of child subtrees from \(Y\), including the empty list. For a
+profile \(H\), let \(\br(H)\) be its permitted \(k\)-branches,
+viewed as \(M\)-labeled trees. Write
+\[
+             H^\bullet=\rooted(\mu_H,\br(H)).
+\]
+All internal edges of these trees have index \(k\). For \(x\in X\)
+write \(Y(x)\) for the \(N\)-labeled branches realizable above \(x\).
+Tree languages are multiplied on identical ordered shapes, using
+the monoid product at each vertex and the left action for the final
+\(N\)-label. These products are regular for regular inputs. An
+automaton guesses all the component labels at a vertex and checks
+the component automata in parallel.
 
 \subsection{States, exits and the initial query}\label{states}
 
-Take \(k\ge2\) for now. Guess a finite set of states. Each consists of
-a profile \(P\) with nonempty idempotent label \(m\) and
-\(P\subseteq PP\), together with a regular language \(Y\subseteq N^+\).
-Use one joint test of \sect{joint} for the entire set of states and
-exits. Include \((P,I)\) for every state, where \(I\) has label
-\(\mu(1)\) and no permitted branches. The nonemptiness bit forces
-the word for \(I\) to be empty. Write \(e\) for a common class
-witnessing this test. The intended assertion for a state is as follows.
+Take \(k\ge2\). Guess finitely many states \((P,Y)\), where \(P\)
+is a profile with nonempty idempotent label \(m\) and
+\(P\subseteq PP\), and \(Y\) is a regular language of \(N\)-labeled
+trees. Use one joint test of \sect{joint} for all states and exits
+of this certificate. Include \((P,I)\) for every state, where \(I\)
+has label \(\mu(1)\) and no permitted branches. Its only possible
+realizer is \(1\), by the nonemptiness bit. Write \(e\) for a
+common class witnessing the test. The state assertion is as follows.
 
 \begin{quote}
-For every finite list of strings from \(Y\) there is one nonempty
-idempotent \(V\) realizing \(P\), with \([V]=e^\omega\), such that
-each string is realized on a \(k\)-path above the same \(V^\infty\).
+For each finite list of members of \(Y\), there is one nonempty
+idempotent \(V\) realizing \(P\) with \([V]=e^\omega\) such that
+all the listed branches are realizable above \(V^\infty\).
 \end{quote}
 
-An exit from \((P,Y)\) has a child \((Q,Y')\) of label \(n\)
+An exit from \((P,Y)\) has a child state \((Q,Y')\) of label \(n\)
 and profiles \(D,U,C,\widehat T_1,\widehat T_2,\widehat T_3,R\). Require
 \begin{equation}\label{exits}
  \begin{gathered}
         D\to U,\qquad C\to \widehat T_1,\qquad Q\to \widehat T_2,\\
-                     P\subseteq U \widehat T_1 \widehat T_2 \widehat T_3 R .
+             P\subseteq U \widehat T_1 \widehat T_2 \widehat T_3 R .
  \end{gathered}
 \end{equation}
-Add the two pairs \((D,C)\) and \((\widehat T_3,R)\) to the joint test.
-
-Each state has finitely many exits. They must together serve all of
-\(Y\). An exit serves a string of length \(h\ge1\) if there exist
-\[
- \begin{array}{lll}
- d\in\paths(P), & |d|=h,\\
- c\in\paths(D),\quad a\in\paths(C),&
- z\in Y'\cup\{\varepsilon\},&
- |c|=|a|=|z|=h-1
- \end{array}
-\]
-giving the string with entries
+Add \((D,C)\) and \((\widehat T_3,R)\) to the joint test.
+The exit serves the trees in the product
 \begin{equation}\label{output}
-        d_1\mu_D\mu_C\Inf(n),\qquad
-                 d_i c_i a_i z_i\quad (2\le i\le h).
+           \br(P)\ D^\bullet\ C^\bullet\ \rooted(\Inf(n),Y').
 \end{equation}
-Here the shorter strings are indexed from \(2\). This test is a
-regular inclusion by synchronous reading with a special first step.
-The inclusions in \eqref{exits} are regular tree tests, guessing
-factor labelings on the same shape.
+In particular a leaf of this product requires no request at the
+child state. For a branching tree, \emph{all} children of the last
+factor are requested together. At each state require \(Y\) to be
+contained in the union of the products of its finitely many exits.
 
-Choose an initial state \((P,Y)\) and a realizable stem profile \(S_0\).
-For strings starting \emph{at} the source the first entry is
-\(\mu_{S_0}\Inf(m)\). The rest is the product of a string in
-\(\paths(S_0)\) and one of the same length in \(Y\cup\{\varepsilon\}\). Choose a label accepted by \(K\) for the first
-entry and one accepted by each \(L_i\). It suffices for one such
-choice to pass the following test.
-\begin{itemize}
-\item For a star require the prescribed source label and every
-two-entry string from it to the chosen forbidden labels.
-\item For the Boolean case let \(S\) be the set of all chosen
-labels. Require every nonempty string in \(S^+\) \emph{after} the
-initial source, with the same stem and state throughout. We can
-discard the extra source when applying Lemma~\ref{pathslemma}.
-In the converse direction it can be chosen in the common class.
-\end{itemize}
+Finally choose an initial state \((P,Y)\) and a realizable stem
+profile \(S_0\). The language certified is
+\begin{equation}\label{initiallanguage}
+          S_0^\bullet\ \rooted(\Inf(m),Y).
+\end{equation}
+The profile inclusions, arrows and service conditions are regular
+tree inclusions. Require finite proof lists from Theorem~\ref{finite}
+for the joint and stem tests. In particular \(e\) itself is never
+part of a finite encoding.
 
 \subsection{Soundness and a single period for all exits}\label{soundinf}
 
-We prove the state assertion by induction on the maximum requested
-length, taken as zero for the empty list. At zero choose a realizer
-of \(P\) in class \(e\) and take its factorial power. Indeed,
-\(P\subseteq PP\) splits every branch, on its original shape, over
-any positive number of copies. Products of realizers therefore
-realize \(P\), and closedness preserves this at the limit. The same
-argument applies to all powers below.
+We prove the state assertion by induction on the largest number of
+vertices along a path in a requested branch, using zero for the
+empty list. At zero choose a realizer of \(P\) in class \(e\)
+and take its factorial power. Indeed \(P\subseteq PP\) splits
+each branch on its original shape over any positive number of
+copies. Products of realizers therefore realize \(P\), and closedness
+preserves this at the limit.
 
-Make one block for each requested string, using an exit serving it.
-By induction choose the child idempotent \(W'\) in class \(e^\omega\)
-realizing \(Q\), with path \(z\) above \((W')^\infty\). This includes
-the empty child request when \(h=1\). Choose realizers \(b,A\) of
-\(D,C\) and \(t_3,r\) of \(\widehat T_3,R\) from the joint test, so that
+Make one block per requested branch. Factor the branch in
+\eqref{output} as \(d,c,a,z\). The immediate subtrees of \(z\)
+belong to \(Y'\) and have smaller height. By induction choose one
+child idempotent \(W'\) in class \(e^\omega\) realizing \(Q\)
+and serving these subtrees together above \((W')^\infty\).
+This realizes the whole tree \(z\) with that prescribed root.
+Choose realizers \(b,A\) of \(D,C\) and \(t_3,r\) of
+\(\widehat T_3,R\) from the joint test, so that
 \[
                        [bA]=[t_3r]=e .
 \]
-By \eqref{exits} there are realizers \(u,t_1,t_2\) of \(U,\widehat T_1,\widehat T_2\)
-with \(b\le_\ell u,\ A\le_\ell t_1,\ W'\le_\ell t_2\).
-This uses the very \(W'\) already chosen to serve \(z\). Form
+By \eqref{exits} there are realizers \(u,t_1,t_2\) of
+\(U,\widehat T_1,\widehat T_2\) with
+\(b\le_\ell u,\ A\le_\ell t_1,\ W'\le_\ell t_2\).
+In particular the arrow out of \(Q\) applies to the very \(W'\)
+just chosen. Form
 \[
                      B=u t_1 t_2 t_3 r .
 \]
-This block realizes \(P\) by \eqref{exits}. At level \(j\) we have
-\([ut_1]=[bA]=e\) and \([t_2]=[W']=e^\omega\). Thus
-\([B]=e e^\omega e=e^\omega\). Concatenate the blocks in list order
-into \(F\) and put \(V=F^\omega\). Then \(V\) has the required
-label, profile and class.
+This block realizes \(P\). At level \(j\) we have
+\([ut_1]=[bA]=e\) and \([t_2]=[W']=e^\omega\), so
+\([B]=e e^\omega e=e^\omega\). Concatenate the blocks in list
+order into \(F\) and put \(V=F^\omega\). Then \(V\) has the
+required label, profile and class.
 
 Fix one block. Let \(J\) be the prefix of \(F\) preceding it, \(Z\)
 the infinite remainder starting with it, and \(Z'\) the tail just
@@ -868,162 +969,746 @@ after \(t_2\). Thus
  V^\infty=F^\infty=JZ,\qquad Z=u t_1 t_2 Z',\qquad
  Z'=t_3 r\,(\text{remaining blocks})\, F^\infty .
 \]
-We have \(Z'\sim_j (W')^\infty\). Indeed the first product \(t_3r\)
-has class \(e\), every subsequent block and \(F\) have class
-\(e^\omega\), and \(W'(W')^\infty=(W')^\infty\). Use
-Lemma~\ref{lifting} on the iterations and absorption of \(e\) by
-\(e^\omega\). At \(j=0\) agreement is automatic.
-By \eqref{lastgap} at \(\ell\),
+By Lemma~\ref{lifting}, \(F^\infty\sim_j(W')^\infty\).
+The remaining whole blocks have class \(e^\omega\) and \(t_3r\)
+has class \(e\). Insert \(W'\) at the front of \((W')^\infty\)
+and use \(e e^\omega=e^\omega\) to obtain
+\(Z'\sim_j(W')^\infty\), even for the last block.
+At \(j=0\) agreement is automatic. By \eqref{lastgap} at \(\ell\),
 \[
         (W')^\infty\le_\ell t_2 Z',\qquad
                    bA(W')^\infty\le_\ell Z .
 \]
-The product \(VJ\) realizes \(P\), since \(J\) consists of whole
-blocks, possibly none. Choose the path \(d\) above \(VJ\). Now
-\(J bA(W')^\infty\le_\ell JZ=V^\infty\).
-Use \eqref{lastgap} at \(k\) to get
+Hence \(JbA(W')^\infty\le_\ell JZ=V^\infty\), and
+\eqref{lastgap} at \(k\) gives
 \[
                      V^\infty\le_k VJ bA(W')^\infty .
 \]
-Multiply the path \(d\) by the paths starting at \(b,A,(W')^\infty\)
-with successors \(c,a,z\), respectively. Transitivity gives
-\eqref{output}. Each string has used its own cut of the same period.
-
-For the initial query fix a realizer of \(S_0\) and multiply by its
-stem paths. In the star case use the finite list of all required
-successors at once. This gives the tuple in Proposition~\ref{bad}.
-In the Boolean case every nonempty finite string over \(S\) is now
-realized on a path. By Lemma~\ref{pathslemma} the chosen label fibers
-meet one class, again giving the required tuple.
+Since \(J\) consists of whole blocks, possibly none, \(VJ\)
+realizes \(P\). Realize \(d\) above \(VJ\), and \(c,a,z\)
+\emph{at} \(b,A,(W')^\infty\), respectively. Multiply the four
+assignments vertex by vertex. The displayed comparison and
+transitivity supply the incoming edge, and product compatibility
+supplies every internal edge. This proves the assertion. Using a
+single stem realizer in \eqref{initiallanguage} now proves soundness.
 
 \subsection{Completeness and finite choice of states}\label{completeinf}
 
-Start with a tuple from Proposition~\ref{bad}. Write its common
-source as \(s p^\infty\) and rephase it at a maximal class \(e\)
-as in \sect{phase}. Use \(H(s)\) for the initial stem. For a star
-lift the same cut \(s\cdot p^\infty\) down each edge. In the Boolean
-case choose one representative for each selected label in the common
-class and reuse them in any requested order. Lifting the cut down
-the path gives the required stem and period paths.
+We show that finitely many certificates together cover
+\emph{all} realizable trees. First fix an actual root \(x\in X\).
+Write \(x=s p^\infty\), rephasing at a maximal class \(e\) as in
+\sect{phase}. Use \(H(s)\) for the stem. Lift the cut
+\(s\cdot p^\infty\) down the whole tree, reusing the parent
+factorization at each child. Thus \eqref{initiallanguage} suffices
+for every tree at \(x\) if the initial state can be taken to be
+\((H(p),Y(p^\infty))\).
 
-For all nonempty idempotents \(p\) of class \(e\) consider the states
-defined by
+Consider all nonempty idempotents \(p\) of class \(e\) and their states
 \[
-        P=H(p),\qquad
-        Y=\{\text{nonempty strings of labels on \(k\)-paths
-                    above \(p^\infty\)}\}.
+                   P=H(p),\qquad Y=Y(p^\infty).
 \]
-These have \(P=PP\) by \eqref{profileproduct}. Their parameter
-space is compact and all these languages are regular by \sect{wqo}.
+We have \(P=PP\) by \eqref{profileproduct}. The parameter space
+is compact, and the languages are regular by \sect{wqo}.
 Lemma~\ref{select} and continuity of iteration give finitely many
-actual states dominating them on both coordinates. Include the
-initial one. At each such period \(e\) is still maximal.
+actual states dominating them in both coordinates. Include the
+initial state. At every selected period \(e\) is still maximal.
 
-Fix a selected \(p\) and lift the cut \(p\cdot p^\infty\) down
-a path above \(p^\infty\). This gives \(d\) and a residual path.
-Write the first residual word as \(b f^\infty\) with \(bf=b\)
-and \(f^2=f\ne1\). We have
+Fix a selected \(p\) and a branch in \(Y\). Lift
+\(p\cdot p^\infty\) down the incoming edge and then down the
+branch, obtaining \(d\in\br(P)\) and a residual tree. Write
+its root as \(b f^\infty\) with \(bf=b,\ f^2=f\ne1\). We have
 \[
          p^\infty\le_k b f^\infty,\qquad b f^\infty\le_\ell p^\infty .
 \]
 Apply \eqref{rotate}--\eqref{pieces}. Since
-\(f^\infty=A(BA)^\infty=A g^\infty\), split \(b A g^\infty\)
-down the rest of the residual path. This yields \(c,a\) and the
-path \(z\) above \(g^\infty\) required in \eqref{output}. Use
+\(f^\infty=A(BA)^\infty=A g^\infty\), lift the factorization
+\(b\cdot A\cdot g^\infty\) down every edge of the residual tree.
+This gives the other three factors \(c,a,z\) in \eqref{output}.
+Use the full profiles in the table
 \[
  \begin{array}{c|ccccccc}
    \text{profile} & D & U & C & \widehat T_1 & \widehat T_2 & \widehat T_3 & R\\ \hline
    \text{word}    & b & u & A & T_1 & T_2 & T_3 & r
  \end{array}
 \]
-where each upper entry denotes the full profile of the word below
-it. The child is the state of \(g\). Equations \eqref{phaseeq}--\eqref{profileproduct}
-give \eqref{exits} because \(u q r=p\), and the two pairs meet
-class \(e\) by \([bA]=[T_3 r]=e\).
+and initially take the child state of \(g\). Since \(u q r=p\),
+\eqref{profileproduct} gives the product in \eqref{exits}.
+The arrows follow from the three comparisons, and both pairs
+meet class \(e\) by \([bA]=[T_3r]=e\).
 
-There remains a finiteness issue even at a fixed \(p\). Take all
-word tuples satisfying the factorization equations, comparisons
-and class conditions just used, including \(g^2=g\ne1\), without
-specifying a path. This is a compact set. In applying
-Lemma~\ref{select} keep all indicated full profiles, including
-\(H(g)\), and the path language above \(g^\infty\).
-Finitely many actual tuples dominate all possibilities. A dominating
-tuple still serves the original string since it retains \(c,a,z\),
-the root labels agree and \(d\) is at the fixed \(p\). Replace each
-child by a dominating selected state. Enlarging the left profile in
-\(Q\to\widehat T_2\) preserves that test, and enlarging the child path
-language preserves service. All pairs still use the same \(e\).
-This supplies a finite certificate without bounding the cut positions.
+For this fixed \(p\), consider all tuples satisfying the equations,
+comparisons and class conditions just used, including \(g^2=g\ne1\),
+without specifying a branch. This is a compact set. Apply
+Lemma~\ref{select} to the seven profiles in the table,
+\(H(g)\) and \(Y(g^\infty)\). Finitely many actual tuples dominate
+all possibilities. A dominating tuple still serves the original
+tree since it retains \(c,a,z\), the root labels agree and \(d\)
+is at the fixed \(p\). Use that tuple's own arrows and product.
+Replace its child by a dominating selected state. Enlarging the
+left profile in \(Q\to\widehat T_2\) preserves the arrow, and
+enlarging \(Y'\) preserves service. All pairs still use the same \(e\).
+
+Finally apply Lemma~\ref{select} directly on \(X\) to the labels
+and \(Y(x)\). Finitely many roots suffice. Use a separate certificate
+as above for each of them. This last selection precedes any choice
+of phase at those roots. Different certificates need not share \(e\).
 
 \subsection{Level one}\label{one}
 
-Keep the states, \(P\subseteq PP\) and the initial query, omitting
-all class conditions. Require ordinary profile realizability of \(P\).
-An exit uses just a realizable stem profile \(D\) and a child
-\((Q,Y')\) of label \(n\). With \(d,c,z\) as in \eqref{output} the
-entries become
+Keep \(P\subseteq PP\) and \eqref{initiallanguage}, omitting all
+class conditions. Require ordinary profile realizability of \(P\).
+An exit uses a realizable profile \(D\) and a child \((Q,Y')\)
+of label \(n\). Its product is
 \[
-              d_1\mu_D\Inf(n),\qquad
-                        d_i c_i z_i\quad (2\le i\le h).
+                   \br(P)\ D^\bullet\ \rooted(\Inf(n),Y').
 \]
-Choose an idempotent realizer \(V\) of \(P\) by powering. For every
-exit tail \(b(W')^\infty\) we have
-\(b(W')^\infty\le_0 V^\infty\). Hence \eqref{lastgap} gives
-\(V^\infty\le_1 V b(W')^\infty\). Use \(d\) above \(V\) and multiply
-paths as before, with \(W'\) supplied recursively for the shorter
-string. Conversely lift \(p\cdot p^\infty\), and then the stem of
-the first residual word. The finite selection argument applies over
-all nonempty idempotents, with no restriction on the recurrent
-alphabet.
+Choose an idempotent realizer \(V\) of \(P\) by powering. For each
+exit choose \(b\) realizing \(D\), and a child \(W'\) serving all
+immediate subtrees of the last factor by the height induction.
+Since \(b(W')^\infty\le_0 V^\infty\), \eqref{lastgap} gives
+\(V^\infty\le_1 V b(W')^\infty\). Multiply the branch above \(V\)
+by the two rooted assignments as before. Conversely lift
+\(p\cdot p^\infty\), then split the first residual word into stem
+and period and propagate that cut down the residual tree. Finite
+selection now ranges over all nonempty idempotents, with no
+restriction on the recurrent alphabet.
 
-\section{The algorithm}\label{search}
+\section{Finding the tests and constructing the cover}\label{search}
 
-We search simultaneously for a list of sentences and for a certificate
-of failure. Every candidate in the second search includes finite proof
-lists for its queries under Theorem~\ref{finite}. Give all formulas,
-automata, grammars, rule annotations and lists finite prefix-free
-encodings. For \(B=1,2,\ldots\) perform these two finite batches.
-\begin{enumerate}
-\item Enumerate lists of sentences of the chosen fragment with total
-encoding length at most \(B\). Construct B\"uchi automata for their
-languages. Test inclusion of \(K\) in their union and, for each
-member, emptiness of its intersection with at least one \(L_i\).
-If both conditions hold, return \yes\ and the list.
-\item Enumerate complete candidates of length at most \(B\) for
-\sect{certificate}. Check labels, the initial query, and the profile
-and exit inclusions. Construct the finite tree queries and check
-their enclosed proof lists, including the query inclusions of
-\sect{rules}. If all tests succeed, return \no.
-\end{enumerate}
+\subsection{A stopping test for all tree sizes}
 
-For the first batch use tracks that mark each free variable at one
-unique position. Atomic tests examine these tracks with finite memory.
-For free tracks \(T\), maintain an automaton contained in the regular
-set \(\mathrm{Valid}(T)\) in which each track is marked exactly once.
-Complement relative to \(\mathrm{Valid}(T)\), extend smaller track sets
-to valid joint assignments before Boolean operations, and project a
-quantified track only from valid assignments. Emptiness amounts
-to a reachable accepting cycle. For the second batch, regular tree
-inclusions reduce to emptiness after determinization and complement.
-Only the evidence in a candidate is checked. A false subquery cannot
-hold up a batch.
+Let \(\tests_r\) consist of the prenex positive level-\(k\) tests
+with at most \(r\) quantifiers, using canonical variable names and
+one matrix per Boolean truth table on the atoms. Include constants.
+This is a finite effective family. For \(V_r=V(\tests_r)\), let
+\(U_r\) be the language of trees with only comparison edges that
+have solutions in \(V_r\). It is regular. A bottom-up automaton
+keeps the possible points at a vertex, checking for each child
+that some possible point there dominates the proposed parent.
+Write \(U\) for the corresponding language over \(X\).
 
-The searches are disjoint and exhaustive by \sects{compact}{certificate}
-and Theorem~\ref{finite}. In particular the algorithm requires no
-input bound on the number of states, widths or grades, and no stopping
-test based on agreement at successive finite budgets. For one forbidden
-language the disjunction of a returned list is a separator in the same
-fragment. Use the false sentence for the empty list. With the complement
-of \(K\) as the forbidden language the separator defines \(K\).
-This proves Theorem~\ref{main} subject to the finite demand theorem.
+The sets \(U,U_r\) are downward closed under the weak tree maps
+of \sect{wqo} with labels ordered by equality. Pull back an
+assignment, using transitivity and reflexivity. Hence the complement
+of \(U\) has a finite basis. Each of its generators fails in some
+\(V_r\). Otherwise compactness gives a simultaneous limit of
+assignments at its finitely many vertices satisfying every positive
+comparison. Since \(U\subseteq U_r\) and the \(U_r\) decrease,
+some \(U_r\) equals \(U\).
+
+Enumerate pairs of an integer \(r\ge0\) and a finite collection
+of certificates from \sect{certificate}, including their finite
+proof lists. Use finite encodings and increasing total length.
+Check each certificate and test the regular inclusion of \(U_r\)
+in the union \(L\) of the certified languages. Success gives
+\[
+                         U\subseteq U_r\subseteq L\subseteq U .
+\]
+The finite basis argument supplies the upper approximation and
+\sect{completeinf} supplies a finite collection for the lower one,
+so the search terminates. Test the earlier \(U_a\), \(0\le a<r\),
+for inclusion in \(U_r\) to find the least sufficient bound.
+
+\paragraph{Agreement edges.}
+Suppose a tree with both sorts of edges has a solution in such
+a \(V_r\). Contract its agreement edges. For a finite family of
+\(b\) positive tests, expand each contracted component to a chain
+listing the labels of all its vertices \(b+1\) times. Join the
+end of each parent chain to the start of each child chain by
+a comparison edge. The result has a solution in \(V_r\) by copying
+the original points, since the vectors within a component agree.
+It therefore has one in \(X\). In each chain an entire listing
+has constant truth vector on the \(b\) tests, as in
+Lemma~\ref{pathslemma}. Take one such listing per component.
+Transitivity preserves the comparisons between components, and
+the agreement requirements hold on the finite family. Compactness
+in the original finite product gives agreement on all tests at
+once. The converse follows by projection. This proves
+Theorem~\ref{modelthm}, including minimality since comparison-only
+trees are a subfamily.
+
+\paragraph{Effective operations.}
+To construct \(V_r\), test nonemptiness of each joint label and
+truth cell by B\"uchi automata. Use a track marked at exactly one
+position for each free variable. Atoms are regular. Complement
+relative to valid tracks, extend smaller track sets to valid
+joint assignments before Boolean operations, and project quantified
+tracks only from valid assignments. Use the complementation of
+\sect{compact} and reachable accepting cycles for emptiness.
+Regular tree inclusions reduce to emptiness after determinization
+and complement. Only the evidence in a candidate is checked.
+No false subquery can hold up a batch. The input level may be
+encoded in binary. All candidate generation and checks are effective, with no
+oracle or advice. We give no elementary bound on running time
+or output size.
+
+\subsection{Synthesis}\label{synthesis}
+
+Use the computed \(V_r\). For each point with label in \(K\),
+take the cone of points with larger or equal vector, or the
+equal-vector cell in the Boolean case. If one such set meets
+all the \(L_i\), the corresponding star, using agreement edges
+in the Boolean case, has a solution in \(V_r\). By
+Theorem~\ref{modelthm} and Proposition~\ref{bad}, no cover exists.
+Otherwise use the conjunction of the true tests for each cone,
+or the full Boolean cell for each equality class. These sentences
+cover \(K\), and each avoids at least one \(L_i\). This also
+handles an empty source or forbidden list. One finite structure
+works for any choices of the regions among unions of label fibers.
+
+For a single forbidden language the disjunction of the covering
+sentences is a separator in the same fragment. Use false for the
+empty disjunction. With the complement of \(K\) as forbidden
+language the separator defines \(K\). This proves
+Theorem~\ref{main} subject to Theorem~\ref{finite}.
+
+
+\subsection{The least number of positive tests}\label{budget}
+
+A Boolean separator can be measured by the number of distinct
+positive sentences supplied to its Boolean function. Constants
+cost zero. The following application uses the alternating-chain
+principle of difference hierarchies~\cite{CPP} and the two choices
+of initial bit as in the finite-word setting of~\cite{Li}.
+
+\begin{corollary}\label{minimum}
+For two B\"uchi languages \(K,L\) and \(k\ge1\), one can compute
+the minimum number of \(\Sig_k[<]\) tests in a Boolean separator
+of \(K\) from \(L\), with value \(\infty\) if none exists.
+For a finite minimum one can construct an optimal list of tests
+and a Boolean function.
+\end{corollary}
+
+\begin{proof}
+If some vector in \(V_r\) occurs on both sides, return \(\infty\)
+by \sect{synthesis}. Otherwise order the distinct vectors by
+inclusion. Demand bit \(1\) on vectors from \(K\) and \(0\) on
+those from \(L\), leaving the others free. For \(b\in\{0,1\}\)
+and vector \(v\), let \(d_b(v)\) be the maximum number of changes
+in a sequence starting with \(b\) and then reading the demanded
+bits on an increasing chain of constrained vectors at or below
+\(v\). Allow the empty chain. Put \(m_b=\max_v d_b(v)\), with
+empty maximum zero. The answer is
+\[
+                              \min(m_0,m_1).
+\]
+
+Indeed, take any separator on \(m\) tests and let \(b\) be its
+value on the all-zero input. Choose for each point of a chain
+a label giving its demanded bit. Theorem~\ref{modelthm} realizes
+the resulting labeled path in \(X\). Its points still have the
+demanded bits since separation extends to clopens. Starting from
+the zero vector, each of the \(m\) tests changes at most once
+along this path. Thus \(m\ge m_b\), even for tests outside
+\(\tests_r\).
+
+Conversely \(d_b\) is increasing, and on a constrained \(v\)
+a maximizing chain can end at \(v\) by appending it if necessary.
+Hence \(b\) toggled \(d_b(v)\) times is the demanded bit. Each of
+the \(m_b\) thresholds \(d_b\ge a\), \(1\le a\le m_b\), is an
+upset, expressible as a disjunction of positive cones as in
+\sect{synthesis}. Take their parity with initial bit \(b\).
+\end{proof}
+
+The minimum is unbounded even for \(k=1\) over two letters.
+For \(0\le i\le m\) let \(x_i=b^i a^\infty\). Let \(K\) consist
+of the \(x_i\) with even \(i\) and \(L\) of those with odd \(i\). Along
+\(x_0\le_1\cdots\le_1 x_m\) every separator changes value \(m\)
+times. The \(m\) tests for at least \(t\) occurrences of \(b\),
+\(1\le t\le m\), attain the bound by accepting even parity.
+
+\subsection{Adding successor, with or without the first position}\label{succ}
+
+Write \(S\) for binary successor and \(\min\) for the unary
+first-position predicate. On infinite words the last-position
+and empty-word predicates are constantly false. Kufleitner and
+Lauser~\cite[Theorem~17]{KL} characterize membership at the first
+Boolean level with \(S\) and \(\min\).
+
+\begin{corollary}\label{strong}
+Theorems~\ref{main} and~\ref{modelthm} and Corollary~\ref{minimum}
+hold for each of the signatures \([<,S]\) and \([<,S,\min]\),
+for every input \(k\ge1\).
+\end{corollary}
+
+We adapt the two directions of the transfer of Place and
+Zeitoun~\cite[Theorem~7.6 and Propositions~7.10 and~7.12]{PZSucc}.
+Two details matter here. A single coding must serve an entire tree,
+and at level one without \(\min\) it cannot signal the beginning of
+the word. For example, \((ab)^\infty\) and \((ba)^\infty\) are
+suffixes of one another. Adding a prefix preserves every existential
+test without \(\min\), so even Boolean combinations of these tests
+cannot tell the two words apart.
+
+We keep every position and mark the \emph{starts} of short factors
+with idempotent image. At a mark we will insert copies of that
+factor \emph{before} it. This direction allows the code for
+\([<,S]\) at level one to look only to the right.
+
+\paragraph{Forward tags at level one.}
+Let \(\rho_d\) tag a position by the length-\(d\)
+factor starting there, for \(d\ge1\). Every existential test in
+\([<,S]\) comes from an order-only existential test on \(\rho_d\)
+for sufficiently large \(d\). Indeed, split into complete atomic
+diagrams of the witnesses. Sort their distinct positions and group
+consecutive positions into runs. A diagram prescribes a word at
+each run, with at least one unused position between successive runs.
+Test the words by the tags at their starts. Between starts require
+at least as many intervening positions as the length of the earlier
+run, using existential variables. This realizes the prescribed gaps,
+including all negative successor atoms. Conversely a tag can be
+checked by guessing consecutive positions, and its negation by
+testing the other tags.
+
+\paragraph{Backward tags at arbitrary levels.}
+Write \(\tau_d\) for the map tagging a letter by the last \(d\)
+letters strictly before it, or the entire shorter prefix. Each
+exact tag is checked existentially with successor and the
+first-position predicate. Its negation is a disjunction of other
+tags. Thus either polarity also admits a universal description.
+Consequently the inverse image of an order-only positive test on
+tagged words is a positive test with \(\min\) at the same level. Use
+the polarity of the last block for substitutions in the matrix.
+
+Conversely every positive test with \(\min\) comes from an order-only
+test at the same level on \(\tau_d\) for some \(d\). We adapt
+the game of~\cite[Proposition~6.10]{PZSucc}. Consider
+the single-position game with \(q\) moves and at most \(k-1\)
+switches, starting on the left and counting an initial switch.
+A winning reply strategy in the order-only game on
+\(\tau_{2^q}\)-tagged words for \(q+2^q\) moves suffices in the
+game with successor and \(\min\) for \(q\) moves. Induct on \((q,k)\) lexicographically,
+including finite words, where we also assume equal suffixes up
+to length \(2^q\) and require preservation of both endpoints
+and emptiness. At \(q=0\) the suffix assumption detects emptiness.
+An initial switch reduces \(k\) with the words reversed.
+
+For a first move at \(x\) on the left, set \(h=2^{q-1}\).
+We can cancel a common tagged suffix of length \(l\le h\)
+from finite words at a cost of \(l\) moves. A reply to a prefix
+move that entered this suffix could be defeated by playing the
+\(l\) suffix positions in order on the moving side, without a
+switch~\cite[Lemma~6.9]{PZSucc}. If fewer than \(h\) positions
+follow \(x\), match it at the same distance from the end. The
+terminal pieces from \(x\) onwards agree even after tagging to
+length \(h\), and the prefixes before \(x\) agree on suffixes
+up to \(h\), by the \(2h\)-suffix assumption. Cancel the terminal
+pieces from the truncated tagged words and apply induction on
+the prefixes. The right pieces are identical.
+
+Otherwise play at \(x+h\) in the tagged game. The reply and its
+tag give decompositions
+\[
+                u a w b z,\qquad u' a w b z',
+                       \qquad |aw|=h ,
+\]
+where the simulated move matched the two \(b\)'s. Answer at the
+indicated \(a\). The tags give equal suffixes of \(u,u'\) up to
+length \(h\). On the left of \(b\), truncate tags to \(h\) and
+cancel the common tagged suffix \(aw\), spending \(h\) moves.
+This leaves \(q-1+h\) moves on \(\tau_h(u),\tau_h(u')\),
+enough for induction.
+On the right of \(b\), truncate to \(h\) and prepend the common
+freshly tagged \(wb\). Since \(|wb|=h\), this gives the comparison
+of \(\tau_h(wbz),\tau_h(wbz')\) needed by induction on \(q\).
+In the finite case these right pieces have equal
+suffixes up to \(h\) since \(|wb|=h\). Each interval sees a
+subsequence of the moves, with at most the global switch budget
+including any initial switch. The strategies preserve adjacency across the selected
+position by their endpoint and emptiness tests. This proves the
+game implication. For fixed move and switch bounds there are
+finitely many types. The distinguishing-formula argument of
+Lemma~\ref{lifting}, with one move at a time and a reversal
+consuming a switch, defines their positive cones within the block
+bound. Take \(q\) to be the number of quantifiers of the given
+sentence and form the union of the cones of accepted tagged
+words. Any finite family can use a common larger \(d\) by
+truncation of tags.
+
+\paragraph{A bounded window.}
+Let \(M_+=\mu(A^+)\) be the actual image of nonempty words and
+\(E\) its idempotents. Compute the least \(D\) such that every
+length-\(D\) word contains a nonempty factor of idempotent image.
+In a word avoiding such factors record the set \(T\) of images
+of nonempty suffixes. Start at \(\varnothing\) and on reading
+\(a\) update to \(\{\mu(a)\}\cup T\mu(a)\), stopping on contact
+with \(E\). The reachable nonstopping states are acyclic. A cycle
+would give an infinite word avoiding all such factors, contrary
+to the homogeneous cuts of \sect{compact}. Hence \(D\) is one plus
+the longest nonstopping path length, with
+\(D\le2^{|M_+|-|E|}\). This minimum concerns the idempotent-factor
+condition only.
+
+Mark position \(i\) if some factor starting there, of length
+between \(1\) and \(D\), has idempotent image. Let \(w_i\) be the
+shortest such factor, or \(1\) at an unmarked position. Every
+interval of \(D\) positions contains a mark. Our code \(\eta\)
+tags each position by its forward factor of length \(2D\), and
+in the case with \(\min\) also by one bit indicating the first
+position. Its image is regular. One checks overlap of successive
+windows and the first-position bit when used. The current letter is retained,
+so each original label fiber has a regular coded image.
+An order-only positive test pulls back effectively through
+\(\eta\) at the same level by the tag checks above.
+
+For \(d\ge1\) define the expansion \(\gamma_d\) on a coded
+letter at position \(i\) of a word \(x\) by
+\[
+                            w_i^d\,x(i).
+\]
+It is a nonerasing substitution. The output is generally a
+different infinite word. We need it to keep the automaton label
+and to make the local information visible to order-only tests.
+
+\paragraph{Why the label survives infinitely many insertions.}
+We give the argument for forward factors, in the spirit of
+\cite[Lemma~7.15]{PZSucc}. Color intervals of positions by the
+pair of products before and after expansion. Take homogeneous
+boundaries as in \sect{compact}, spaced at least \(D\) apart.
+Absorb one interval into the prefix to obtain linked pairs
+\((s,f),(t,g)\) for the two words. Thus \(sf=s,\ tg=t\)
+and \(f^2=f,\ g^2=g\). We claim
+\[
+                        tf=s,\qquad gf=f,\qquad fg=g.
+\]
+
+Within a finite word, insertions whose witnessing factors are
+contained in the word preserve its product. Insert from right to
+left. At each step the suffix starting at the next mark has its
+plain product, which absorbs the inserted power on the left.
+Apply this to the prefix followed by one plain interval, inserting
+only in the prefix, and then to two intervals, inserting only
+in the first. Every witness fits by the spacing. This proves
+the first two identities.
+
+Within a single interval we have \(g=f\) if every witness fits.
+Otherwise take the \emph{first} mark whose witness crosses the
+right boundary. Let \(b\) be the plain product from this mark to
+the boundary, and write \(\mu(w_i)=b r\). If \(a\) is the
+expanded product before the mark in this interval, then
+\(ab=f\) by the finite argument for all earlier insertions.
+Thus \(g=a(b r)^d c=f r c\) for the remaining product \(c\),
+since \(b r\) is idempotent. This gives \(fg=g\). Regrouping
+the infinite products now yields
+\[
+              t g^\infty=t(fg)^\infty=t f(gf)^\infty=s f^\infty .
+\]
+Here the products denote infinite labels evaluated on any
+representatives of the indicated nonempty blocks.
+
+\paragraph{Reading tests after expansion.}
+On valid codes \(\rho_{d+1}\gamma_d\) is a substitution on letters.
+Indeed, the code at \(i\) determines the expansion there, and
+also the plain letters up to the next mark strictly after \(i\)
+and its witness. That mark lies at most \(D\) positions ahead
+and its witness has length at most \(D\). Its inserted power
+supplies at least \(d\) more letters. This determines the forward
+tag at every output position of the current block.
+
+This already handles existential tests without \(\min\).
+For all other cases observe that for any infinite word \(y\),
+\[
+                   \tau_d(y)=h_d(y)\,\lambda(\rho_{d+1}(y)).
+\]
+Here \(h_d(y)\) is the first \(d\) tagged positions, and
+\(\lambda\) reads a length-\((d+1)\) window as its last letter
+tagged by the preceding \(d\) letters. In particular, for
+\(y=\gamma_d(\eta(x))\), the first coded letter determines
+\(h_d(y)\). With the first-position bit the identity of this
+letter is checked by an order-only existential test. Without
+that bit we are now at level \(k\ge2\), where the same check
+uses an existential position and a universal test that nothing
+precedes it. Split into the possible first letters and take the
+left quotient by each resulting fixed prefix \(h_d(y)\), using
+\sect{compact}. Only the substitution remains.
+
+Order-only tests pull back through a nonerasing substitution at
+the same level. Represent a position by a source position and
+a valid offset in its image. Use finite disjunctions over offsets
+for existential quantifiers and conjunctions for universal ones,
+guarding each choice by validity. Atomic comparisons then depend
+only on labels, offsets and order. Consequently any finite family
+of positive tests in the desired signature pulls back through
+a \emph{single} \(\gamma_d\) to order-only positive tests at the
+same level on valid codes. The number of quantifiers may increase.
+
+\begin{proof}[Proof of Corollary~\ref{strong}]
+Compute the family of Theorem~\ref{modelthm} for order on the
+coded alphabet, using automata for the coded label fibers.
+Pull it back through \(\eta\). Suppose a tree has a solution on this
+finite family. Choose ordinary representatives at its vertices
+and apply \(\eta\). Their order-only vectors and refined automaton
+labels solve the coded finite query. Exactness gives a compact
+solution, still in the prescribed coded fibers.
+
+For any finite family of tests in the desired signature, pull
+them back through \(\gamma_d\) as above. At each coded vertex
+choose an ordinary valid code with the same original label and
+truth values on these finitely many order-only tests. This is
+possible by clopenness and density. Expanding the representatives
+preserves the labels and all required comparisons for the finite
+family. Compactness gives a full solution. The other direction
+follows by projection.
+
+To find the least quantifier bound, compare the regular query
+languages for successive bounds in the desired signature with
+the one just computed. A bound including all the pulled-back
+tests up to prenex conversion suffices. The proofs of
+\sects{synthesis}{budget} apply unchanged.
+\end{proof}
+
+\subsection{Using level one together with a higher level}\label{mixed}
+
+For order alone, the level-one theory of a finite-sort idempotent
+depends only on its alphabet. Every scattered word over that
+alphabet occurs, by taking enough copies. This allows a new
+period to be chosen after a level-one edge.
+
+\begin{corollary}\label{twolayers}
+In each of the three signatures, for any input \(k\ge2\), the
+uniform test conclusion holds when each edge independently asks
+for comparison or agreement at level \(1\) or \(k\). Use one test
+family per level, interpreting an edge on the corresponding
+coordinates. The least common total quantifier bound is computable.
+\end{corollary}
+
+\begin{proof}
+Use joint points \((\nu(x),v_1(x),v_k(x))\), where the two
+vectors are evaluated on the same word \(x\). Start with order
+alone and comparison edges with nondecreasing indices.
+Deleting the \(k\)-branches leaves a tree at level one.
+At each vertex of this tree the same word has to support both
+the outgoing level-one edges and the attached \(k\)-branches.
+
+\paragraph{Certificates.}
+Guess a regular language \(L\) of such \(N\)-labeled trees.
+For a finite-sort profile \(H\) with indices \(1,k\), write
+\(H^\circ\) for its demands, keeping the edge indices, and
+\(\br_1(H)\) for its permitted level-one branches with the
+incoming edge removed. Guess finitely many entries as follows.
+An entry has a realizable stem profile \(H\), a state \((P,Y)\)
+from a checked level-\(k\) certificate of \sect{states} with
+period label \(m\), and another realizable profile \(R\) with
+indices \(1,k\), label \(m\) and \(R\subseteq RR\).
+The checks for \(H,R\) use Theorem~\ref{finite}. The state
+\((P,Y)\) keeps its original indices and phase test.
+
+In the following formula the two arguments after the root label
+specify the allowed branches with incoming indices \(1,k\),
+respectively. Require \(L\) to be contained in the union, over
+the entries, of
+\[
+           H^\circ\,\rooted\bigl(\Inf(m),\ \br_1(R)L,\ Y\bigr).
+\]
+Here \(\br_1(R)L\) is the pointwise product on matching shapes
+and indices. This is a regular inclusion with \(L\) already
+guessed. In particular no comparison of phases between entries
+is required.
+
+\paragraph{Soundness.}
+Induct on tree height. Remove the stem factor in the displayed
+product. By \sect{soundinf} take one idempotent \(V\) of label
+\(m\) serving all the specified \(k\)-branches above \(V^\infty\).
+Powering a realizer of \(R\) gives an idempotent of the same
+alphabet realizing \(R\). Hence every branch in \(\br_1(R)\)
+is realizable above \(V\), since its incoming comparison sees
+only the level-one theory of the source. For a requested
+level-one branch write its product as \(d z\), with
+\(d\in\br_1(R)\), \(z\in L\). Realize \(d\) above \(V\) and
+realize \(z\) by induction, with root \(y\). The last-gap
+corollary gives \(V^\infty\le_1 V y\). Multiplication and
+transitivity thus attach the branch to this very \(V^\infty\).
+Finally multiply by a realization of the stem tree.
+
+\paragraph{Completeness.}
+Use the language of all realizable comparison trees for \(L\).
+It is regular by the two successive skeletons of \sect{wqo}.
+At the root, which has no incoming edge, compare the root labels
+by equality and the sets of branches of each index by domination.
+Lemma~\ref{select} applies with these same two skeletons on \(X\),
+so finitely many actual roots serve all trees. For each write
+\(x=s p^\infty\) with the phase chosen for \(k\), and use the
+full profiles of \(s,p\) for \(H,R\). Take the level-\(k\)
+certificate starting at \(p\) from \sect{completeinf}.
+Lift the stem cut down the tree. In the remaining factor the
+\(k\)-branches are served by the state. On each level-one edge
+leaving the root lift \(p\cdot p^\infty\) and propagate the cut down its branch.
+This gives precisely a factor in \(\br_1(R)\) and a residual
+tree in \(L\). This proves the required inclusion.
+
+The search of \sect{search} now works on nondecreasing comparison
+trees with the same bound \(r\) at both levels. The weak maps on
+the two skeletons preserve feasibility also at finite bounds.
+Thus compactness supplies an exact bound and the certificates
+make one computable.
+
+\paragraph{Edge order and agreements.}
+We spell out the normalization and path expansion in this case
+(cf.~\cite[Lemma~5.3 and Definition~10.2]{BCPS} for finite words).
+Every \(k\)-edge preserves level-one truth in both directions
+since even the negation of a level-one test is available at \(k\).
+This holds also at common bound \(r\), with no additional
+quantifiers. Move both endpoints of each level-one edge to the
+top vertices of their respective connected \(k\)-components.
+The result is a rooted tree with nondecreasing indices and
+exactly the same solutions.
+
+For a finite list of \(b\) tests across both levels, expand the
+level-one agreement components into chains as in \sect{search},
+repeating a listing \(b+1\) times. At every occurrence copy all
+its attached \(k\)-branches. Link successive components by their
+level-one comparison edges from last to first. Within each copy
+expand the level-\(k\) agreement components in the same way,
+including the attachment vertex when it belongs to such a
+component. Start each listing with the top vertex of its component.
+Keep all incident level-one edges at the first vertex of the
+expanded chain of a level-\(k\) component at an attachment.
+Thus a solution at bound \(r\) copies to the expanded tree, which
+has only comparisons. In a full solution choose a constant listing
+at level one, keeping the attached copies at the chosen occurrences.
+Within each retained \(k\)-component choose constant listings at
+level \(k\). Replacing the attachment vertex by a later occurrence
+on a \(k\)-chain preserves all level-one tests. This gives all
+requirements on the finite list, and compactness finishes the
+proof. Since the reduced comparison trees are themselves allowed,
+the least common bound is unchanged.
+
+For each successor signature the code \(\eta\) of \sect{succ}
+is independent of the level. Take \(d\) large enough for both
+finite test lists. With no first-position predicate the level-one
+tests need only forward tags, while the higher tests can inspect
+the first coded letter. With the predicate, the first-position
+bit is available at both levels. The same expansion therefore
+works simultaneously on all edges, and the proof of
+Corollary~\ref{strong} applies with the two families. Search
+anew for the least common bound in the chosen signature.
+\end{proof}
+
+\subsection{The first three levels together}\label{three}
+
+There is a second use of the alphabet observation. At level
+three it is the \emph{alignment} that takes place at level one.
+This allows blocks for level-two exits to be inserted among
+those for level-three exits.
+
+\begin{corollary}\label{firstthree}
+In each of the three signatures one can compute joint tests
+and the least common quantifier bound for all finite labeled
+trees of comparisons and agreements with edge levels in
+\(\{1,2,3\}\), chosen independently.
+\end{corollary}
+
+\begin{proof}
+Start with order alone and nondecreasing comparison trees.
+Use the states of \sect{states} with a realizable profile \(P\)
+on all three indices, of nonempty idempotent label \(m\),
+satisfying \(P\subseteq PP\). Write \(P_+\) for its restriction
+to indices \(2,3\). Keep separate branch languages \(Y_i\) for
+the three incoming indices. As in \sect{mixed}, a rooted factor
+on a branch of index \(i\) uses only branches of indices at least
+\(i\). In particular, the product for an exit of index \(i\)
+uses the \(i\)-branches of \(P\) in its first factor. The stem
+and the initial query use all three indices.
+
+At index one use \sect{one}. At \(i=2,3\) use the four factors
+of \eqref{output} and the following requirements in place of
+the joint phase test and \eqref{exits}:
+\[
+ \begin{gathered}
+ D\to_{i-1}U,\quad C\to_{i-1}\widehat T_1,\quad
+ Q\to_{i-1}\widehat T_2,\qquad
+ P_+\subseteq U\widehat T_1\widehat T_2\widehat T_3 R .
+ \end{gathered}
+\]
+Here \(Q\) is the child profile, of label \(n\). At \(i=3\)
+require additionally that \(m,n\) record the same alphabet.
+The profiles \(D,C,Q\) have all three indices. Those on the
+right of the product inclusion use only \(2,3\). Require
+realizability of all profiles by Theorem~\ref{finite}.
+An arrow with subscript \(a\) allows every demand of the target
+as an incoming \(a\)-branch of the source. The proof in
+\sect{profiles} applies because all target indices are at least
+\(a\). The remaining tests are the regular inclusions of
+\sect{states} with incoming indices retained.
+
+\paragraph{One period.}
+We prove by height induction that for any three finite lists
+from \(Y_1,Y_2,Y_3\) one idempotent \(V\) of label \(m\)
+realizes the full \(P\) and serves all three lists simultaneously
+above \(V^\infty\). No class is prescribed.
+For each requested branch of index \(2\) or \(3\), first take
+the child idempotent \(W'\) serving all requested descendants
+of its rooted factor. Choose realizers of \(D,C,\widehat T_3,R\)
+separately, and apply the three arrows, the last to \(W'\).
+The resulting block \(u t_1 t_2 t_3 r\) realizes \(P_+\).
+Concatenate all these blocks into \(F\) and take \(V=F^\omega\).
+If there are no such blocks take the factorial power of a
+realizer of \(P\).
+
+Every nonempty product of the blocks realizes \(P_+\) by
+splitting, and so does \(V\). In fact \(V\) realizes \(P\).
+Power an independent realizer of \(P\) to an idempotent.
+It has the same alphabet as \(V\), hence exactly the same
+level-one theory. This supplies all missing incoming
+level-one branches at \(V\), including their higher descendants.
+
+For a designated block use \(J,Z,Z'\) as in \sect{soundinf}.
+We need \(Z'\sim_{i-2}(W')^\infty\). At \(i=2\) this is automatic.
+At \(i=3\) both tails contain every scattered word over the
+alphabet of \(m\) and no other letters. Indeed \(Z'\) ends
+in \(F^\infty\), its finite part uses only letters of \(F\),
+and \(W'\) has the same alphabet by the exit check. This works
+even when all the other blocks have index two. The two last-gap
+applications now give the required incoming comparison exactly
+as in \sect{soundinf}. Only \(P_+\) is needed at \(VJ\).
+Serve the remaining level-one exits directly at \(V\) as in
+\sect{one}. Thus all requests use the same \(V^\infty\).
+
+\paragraph{Completeness.}
+Use full profiles. Every nonempty idempotent is already in a
+maximal rotation class at both alignment levels. At zero there
+is one class, and at one all normalized rotations have the same
+alphabet and are idempotent. Thus \sect{completeinf} works for
+each incoming index at the very same \(p\). For index three
+\eqref{phaseeq} supplies the required alphabet equality.
+Restricting the product profiles to \(2,3\) preserves the product
+identity. Apply finite selection over all nonempty idempotents
+to the full profile and the three branch languages together,
+then to the exit tuples at each selected state. A dominating
+child preserves its label and the arrow out of \(Q\).
+This gives the finite certificates.
+
+Use three successive skeletons for the bound search. Normalize
+first at level one by moving its edges to the tops of components
+with higher indices, then at level two inside those components.
+Expand agreements in the same order, copying the higher branches
+at every occurrence. At each step a higher edge preserves the
+lower tests in both directions even at the common bound. Thus
+the selection of constant listings in \sect{mixed} applies
+successively at all three indices. Finally the same code and
+a single expansion for the three finite lists transfer the
+result to either successor signature.
+\end{proof}
+
 
 \section{Finite demands and their proof rules}\label{rules}
 
-We now prove Theorem~\ref{finite}. The largest comparison index is
+We now prove the affirmative half of Theorem~\ref{finite}.
+The largest comparison index is
 \(n\ge1\). A proof will describe infinitely many possible lists of
 branches by a finite number of rows. A rule that inserts a middle
 factor refers to another request one index lower. That request can
 use a later row, so we need a measure on the requests themselves.
+
+There are two separate finiteness issues. To check a proposed
+list we need only regular inclusions and the descent argument
+below. To prove that such a list exists, we first control what
+can appear at a limit of products (\sect{enlarge}), then describe
+the branch languages by bounded templates (\sect{grids}).
+A grade counts successive enlargements at a given index. Its
+bound at one word must survive a later increase of the template
+widths (\sect{uniform}). This is what permits the final choice
+of widths in \sect{existence}.
 
 \subsection{Words with a distinguished cut}\label{slots}
 
@@ -1045,7 +1730,9 @@ to the compared erasure by Lemma~\ref{lifting}, then to the tagged
 word by ordinary approximation. Above \(j\) split each slot separately.
 These indices are at least two, so comparison preserves emptiness in
 each slot, including in the split factors. Thus the lifted cut is
-valid. Products of comparisons respect the order whenever both
+valid. For example \((a,1)\) may be matched with \((1,a)\) after
+erasure, but their slot supports differ. Products of comparisons
+respect the order whenever both
 products are valid. Agreement one index lower holds also at the
 change of convention, by concatenating the lower equivalent slots.
 
@@ -1082,6 +1769,11 @@ order. Then \(h_t\) may be reset freely.
 In a \(t\)-branch just make the recursive higher transfers at the
 skeleton vertices, with no comparison of a grade at \(t\).
 
+When automata read a request we group siblings by incoming index.
+Within a group any order is allowed. This convention changes no
+realization. In the query inclusion one may instead filter the
+child list separately for each index, retaining its relative order.
+
 A \emph{row} specifies a valid root label, the vector
 \((h_n,\ldots,h_1)\) and regular languages \(L_t\) of graded
 \(t\)-branches. It supports arbitrary finite lists of these branches
@@ -1104,8 +1796,8 @@ possible. On high edges keep the tagging fixed. In one slot this
 checks the constant label. A bottom-up computation at each vertex
 filters its possible taggings by the label and the choices for its
 children. For each permitted \(1\)-branch the alphabet at its root
-must contain the erased alphabet of \(w\), and the branch supplied
-with some \(h_1\) must be supported by the list.
+must contain the erased alphabet of \(w\), and some choice of
+\(h_1\) must make that branch a request supported by the list.
 
 \paragraph{Weakening, promotion and product.}
 Keep the root label, shrink the branch languages and weakly increase
@@ -1127,8 +1819,8 @@ the output languages must satisfy
 At high tagged indices each root of a branch in \(Z\) must have the
 slot support of \(m\). The side tests are the following.
 \begin{itemize}
-\item For \(i=1\) every \(D\in Z\) supplied with some \(h_1\)
-must be supported by the list.
+\item For \(i=1\), for every \(D\in Z\) there must exist an \(h_1\)
+making \(D\) a request supported by the list.
 \item For \(i>1\) take every \(D\in Z\) and every request supported
 by \(\rho\). Make the root of \(D\) the new root \(b\), retaining
 \(D\) and supplying grades \(i\) down to \(1\). Attach the old root
@@ -1237,9 +1929,15 @@ designated middle. At \(b\) the local \(i\)-weight is strictly
 smaller than at the original root because every path in the
 designated branch has lost its parent. At \(w\) it too is strictly
 smaller since the copies do not increase maxima and \(h_i\) fell.
+In both comparisons the larger weight is the local \(i\)-weight
+of the original root. In particular no bound is needed on the
+new grade at \(b\).
 Each maximal \((i-1)\)-path begins with \(b,w\), replacing one root
-entry by two strictly smaller ones. The other entries are copied.
-The weight at \(i-1\) has therefore decreased. At each lower index
+entry by two strictly smaller ones. After deleting \(b\) and identifying each power copy with
+its original, the path projects to an original \((i-1)\)-path
+with the other entries unchanged. Its multiset is therefore
+strictly smaller than the original maximum. Taking the maximum
+over the finitely many joined paths preserves strict decrease. At each lower index
 the root entry strictly decreases and the transferred entries weakly
 decrease. This proves strict decrease of the entire joined request.
 
@@ -1373,6 +2071,11 @@ with the following property. Every valid nonempty product of blocks
 certified at \((t,d,L)\) with second colors in \(I\) is certified
 at \((t+\lambda(I),N,L^*)\) with the product first color.
 
+Here the second color of the output is allowed to change. Its
+first color is fixed. The quantifier order is
+\(\forall t,N\ \exists d\ \forall L\ge d\ \exists L^*\),
+with the product length unrestricted after all these choices.
+
 The empty ideal is vacuous. Delete all maximal principal-ideal
 classes of \(I\) to get an ideal \(I'\) with
 \(\lambda(I')\le\lambda(I)-1\). Apply induction to \(I'\) at
@@ -1422,7 +2125,9 @@ run. Across a boundary two end strings can meet with at most one
 processed run between them. At a binary node with a partitioned
 child there is at most one unchanged child. The thresholds increase
 uniformly once per height because even a long run used just three
-factors.
+factors. The height may depend on \(B\) and \(d\). Only passage
+to \(I'\) consumes a stage, which explains why the stage bound
+has no such dependence.
 
 If the root is unchanged the assertion follows immediately. Otherwise,
 at the common height bound \(a\) absorb the remaining unchanged
@@ -1633,7 +2338,8 @@ coordinates to the two factors by the generator rule, using
 For an enlargement at \(p^2=p\), read the old idempotent color
 at the new vector, with full lower coordinates, and call it \(e\).
 Call its full enlargement \(f\). The grades inside the templates are
-unchanged. Then
+unchanged. In particular it is the root vector alone that is
+advanced before multiplying colors. Then
 \[
                             ef=fe=f
 \]
@@ -1649,8 +2355,9 @@ slice and upwards on its own stage. Thus the splitting used in
 
 \paragraph{Coherence.}
 On every retained vector restriction maps truth \emph{onto} truth,
-including for insufficient grids. Induct from the higher colors.
-Induct simultaneously on truth and on the specified generating families.
+including for insufficient grids. Proceed from higher to lower indices,
+inducting simultaneously on truth and the specified generating
+families.
 At zero, a lift of the higher generator at the same word and the least
 lift of its last coordinate suffice by commutation of \(\Pi\) with
 restriction. At a successor use the previous true relation and the
@@ -1777,13 +2484,16 @@ idempotent generator at \(p\) first power the witness to its
 idempotent limit. Since \(q^2=q\) the inequalities
 \(q\le\phi(s^{d!})\) pass to the limit by closedness. The projection
 also remains available at \(p\) since \(a^2=a,\ p^2=p\).
-Use \(sP(p)s\) with this powered witness in \eqref{boost}. This
+Rename the powered witness \(s\). The new witness
+\(sP(p)s\) projects to \(\pi(s)\Pi_i(p)\pi(s)\) and its image
+dominates \(q\phi(P(p))q\) by monotonicity. Thus it lifts
+\eqref{boost} without interchanging \(\phi\) and a limit. This
 proves the lifting by induction.
 
 At stage \(H=\lambda(Q)\) the auxiliary construction gives
 \(\phi(P(u))\) for every true higher color at \(u\).
 By \eqref{detect} the witness dominates \(P(u)\), so a decrease
-attaches the full grid profile. The bound \(H\) is independent of
+attaches the full grid profile. For fixed \(i,u,\beta\), the bound \(H\) is independent of
 the higher monoid, the vector and the widths.
 
 In particular, in any sufficient grid, suppose a supported local
@@ -2040,7 +2750,10 @@ The maximum of \(1\) and the sizes of these finitely many unfoldings
 is the minimum width imposed at \(i\). As anchors for \(i+1\) take
 all the chosen representatives and also keep the original anchors.
 This procedure of finite choices stops at \(n\) and does not use
-any grades.
+any grades. Thus the anchors and width minima are chosen from
+low indices to high ones. The actual widths and caps are then
+chosen from high indices to low ones. Neither pass needs the
+output of the other as an input to itself.
 
 \begin{proof}[Completion of the proof of Theorem~\ref{finite}]
 Take the sufficient grid chosen in \sect{roworder} with these minima.
@@ -2062,19 +2775,35 @@ At index one the dominating anchors therefore serve every realizable
 ungraded tree. If every query tree is realizable, the list derived
 above passes the query test. Conversely Proposition~\ref{soundlist}
 proves the test sound. Enumerating finite annotated lists gives the
-claimed semidecision. The existence proof never requires computing
-the anchors or the widths. This also completes the proof of
-Theorem~\ref{main}.
+affirmative search. Together with the finite failure witnesses of
+\sect{profiles} this gives a decision. The existence proof never
+requires computing the anchors or the widths. This completes
+the proofs of Theorems~\ref{modelthm} and~\ref{main}.
 \end{proof}
 
 \section{Scope and verification}\label{scope}
 
 \subsection{Limits of the comparisons}
 
-The signature consists of order and unary letter predicates, with
-equality. The result does not address added successor or group
-predicates. The searches give termination without an elementary
-running-time bound.
+Theorem~\ref{modelthm} permits arbitrary branching at one input
+level. Corollary~\ref{twolayers} mixes \(1\) and \(k\) in each
+signature, and Corollary~\ref{firstthree} allows \(1,2,3\) together.
+The finite factors in Theorem~\ref{finite} may have any
+nondecreasing edge indices. Each successor signature in
+Corollary~\ref{strong} uses its own family of tests. No group
+predicates are used.
+
+The observation about idempotents in \sect{mixed} fails at level
+two even if we refine the alphabet label by any finite amount.
+Consider the finite-sort idempotents \(p_n=(a^n b)^\omega\) for
+\(n\ge1\). For each \(t\ge1\) a positive level-two test asks for
+\(t\) strictly increasing positions such that every position up
+to and including the last of them carries \(a\). It holds on
+\(p_n\) exactly when \(n\ge t\), as seen on every positive power
+of \(a^n b\). Thus no finite labeling determines their level-two
+theories. The finite tests of Theorem~\ref{modelthm} preserve
+existence of solutions with given labels without classifying
+individual words.
 
 Several stronger tests would change the conclusion. In the example
 of \sect{intro}, \(\{(ab)^\infty\}\) cannot be separated by a Boolean
@@ -2084,8 +2813,9 @@ at least the maximum test length. Then \(y_m\) defeats it. Requiring
 agreement of the recurrent alphabets of the ordinary witnesses
 would miss this obstruction. The two forbidden constants in
 \sect{intro} show why independent source choices can give the wrong
-covering answer. Even for an abstract order, paths of length two
-do not suffice in Lemma~\ref{pathslemma}. Take two disjoint chains
+covering answer. Even for an abstract order, checking all strings
+of length at most two does not suffice in Lemma~\ref{pathslemma}.
+Take two disjoint chains
 \(x<y\) and \(u<v\), labeled \(a,b,b,a\), respectively. Both \(ab\)
 and \(ba\) occur, while \(aba\) does not.
 
@@ -2122,28 +2852,68 @@ parameters it enumerates a joint finite congruence and tests covering,
 returning either cone bases with avoided indices or a shared bad
 tuple. Other checks exercise period changes, insertion, the last
 gap, simultaneous exits, a finite ordered aperiodic quotient and
-two-slot cuts. The slot-cut checks strengthen the premise by
-allowing enough markers for the entire finite source. In this sample
-quotient all seven qualifying sandwiches are diagonal. The slot premise
-fixes each compared string exactly, allowing retagging after erasure.
-The exit example uses \(k=2\), so neither nontrivial phase alignment
-nor the joint tree certificate is checked.
+two-slot cuts. The slot check uses enough markers to fix each
+finite source exactly, allowing retagging after erasure. In the
+sample quotient every qualifying sandwich is diagonal.
 
-These calculations are finite tests. They provide no proof certificate
-for arbitrary inputs and no criterion for stabilization as budgets
-grow. The program does not enumerate the general graded proof lists
-or synthesize the unrestricted output sentences. Compact selection,
-soundness of cyclic references, completeness and termination are
-proved in the preceding sections.
+The branching example in \sect{intro} tests the use of a single
+middle word. A mixed path illustrates why truth vectors at
+different levels must also come from one word. With one position
+per round, the program checks both orders of two blocks at
+levels two and three. Dropping a recurrent letter breaks the
+higher comparison in this example. A single ordinary turn can
+also fail in place of the powered prefix. Even the two-turn
+prefix used here fails for the level-three targets when the
+budget rises to two positions per round. A separate traversal
+records the current position in the lasso, the markers already
+chosen and the lower-round types of the gaps. It stops exploring
+a branch when that finite state recurs, without using a rank
+cutoff. The program also tests
+two cuts in a common period at level four with one position per
+round. A control changes the first letter of the suffix while
+preserving its alphabet, which breaks the level-two comparison.
+The blocks are ordinary words. These checks do not construct
+the joint certificate. For Corollary~\ref{minimum} the script
+compares the threshold construction with exhaustive choices of
+arbitrary upsets on partial orders of up to four points, with
+every partial assignment of demanded bits. For the successor
+construction it computes the least window on a sample recognizer,
+checks it against direct factor enumeration and compares B\"uchi
+acceptance from every state before coding and after expansion.
+It checks the determination of forward tags by the input window
+and the shift to backward tags, including overlapping witnesses.
+
+These are finite checks. The script does not implement the
+unbounded proof-list search, compute sufficient test families or
+certify the transfer to successor. Compact selection, soundness of
+cyclic references, completeness and termination are proved above.
 
 \section*{Author contributions and use of AI}
 \pdfbookmark[1]{Author contributions and use of AI}{contributions}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \pdfbookmark[1]{References}{references}
 \raggedright
 \setlength{\itemsep}{7pt plus 1pt}
+
+\bibitem{BCPS}
+C.~Barloy, M.~Cadilhac, C.~Paperman and H.~Straubing.
+\emph{The alternation hierarchy of first-order logic on words is decidable}.
+\href{https://github.com/michaelcadilhac/dotdepth}{Preprint and source (2026)}.
+
+\bibitem{CPP}
+O.~Carton, D.~Perrin and J.-\'E.~Pin.
+A survey on difference hierarchies of regular languages.
+\emph{Logical Methods in Computer Science} \textbf{14}(1) (2018),
+article~24. \doi{10.23638/LMCS-14(1:24)2018}.
+
+\bibitem{CGM}
+T.~Colcombet, S.~van Gool and R.~Morvan.
+First-order separation over countable ordinals.
+In \emph{Foundations of Software Science and Computation Structures}
+(FoSSaCS 2022), Springer, 264--284.
+\doi{10.1007/978-3-030-99253-8_14}.
 
 \bibitem{HK}
 V.~Henriksson and M.~Kufleitner.
@@ -2152,6 +2922,12 @@ infinite words.
 In \emph{Developments in Language Theory} (DLT 2021),
 Springer, 180--191. \doi{10.1007/978-3-030-81508-0_15}.
 
+\bibitem{KL}
+M.~Kufleitner and A.~Lauser.
+Languages of dot-depth one over infinite words.
+In \emph{Logic in Computer Science} (LICS 2011), IEEE, 23--32.
+\doi{10.1109/LICS.2011.24}.
+
 \bibitem{KW}
 M.~Kufleitner and T.~Walter.
 Level two of the quantifier alternation hierarchy over infinite words.
@@ -2159,14 +2935,21 @@ Level two of the quantifier alternation hierarchy over infinite words.
 \doi{10.1007/s00224-017-9801-x}.
 
 \bibitem{Li}
-W.~Li and ChatGPT.
-\href{https://github.com/VictorLiwentao/math/tree/main/docs/research-notes/regular-languages/dot-depth}{\emph{Separation at Every Half Level of Concatenation Hierarchies with Finite or Group Bases}}.
-Preprint~(2026).
+\emph{Separation at every half level of concatenation hierarchies
+with finite or group bases}.
+\href{https://github.com/VictorLiwentao/math/tree/main/docs/research-notes/regular-languages/dot-depth}{W.~Li's research archive, preprint (2026)}.
+
+\bibitem{Place}
+T.~Place.
+Separating regular languages with two quantifier alternations.
+In \emph{Logic in Computer Science} (LICS 2015), IEEE, 202--213.
+\doi{10.1109/LICS.2015.28}.
 
 \bibitem{PW}
 Q.~Peng and P.~Wu.
 \emph{Uniform Decidability of All Integer Levels of the Dot-Depth and Straubing--Th\'erien Hierarchies}.
-Preprint~(2026). \doi{10.5281/zenodo.25776841}.
+Preprint~(2026).
+\href{https://github.com/zxcipo753/uniform-decidability-all-integer-levels-dot-depth-straubing-therien}{Manuscript and source including the finite model theorem}.
 
 \bibitem{PWG}
 Q.~Peng and P.~Wu.
@@ -2206,8 +2989,8 @@ Factorization forests of finite height.
 
 \bibitem{WZ}
 H.~Wu and L.~Zhao.
-\href{https://github.com/Musan-HaoWu/dot-depth-hierarchy}{\emph{Every Level of the Dot-Depth Hierarchy Is Decidable}}.
-Preprint~(2026).
+\emph{Every Level of the Dot-Depth Hierarchy Is Decidable}.
+Preprint~(2026). \doi{10.48550/arXiv.2612.46894}.
 
 \end{thebibliography}
 \end{document}

@@ -2,7 +2,7 @@
   "title": "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,6 +14,13 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Given a positive integer k and Büchi automata for K and a finite list of languages to avoid, we decide whether K has a finite cover by Σₖ languages on infinite words with order and unary letter predicates such that each member of the cover misses at least one language on the list. The same algorithm applies to the Boolean closure of Σₖ. It returns a list of sentences on positive instances, yielding separation and membership at the input level. A negative instance requires one source in a compact space of infinite words to satisfy several comparisons simultaneously. For k ≥ 2, rotating a period aligns two finite products at level k − 2 and permits different continuations within a single period. We reduce the remaining conditions to realizability of regular families of finite comparison trees and give a finite proof system for these families. At level one the construction dispenses with the alignment condition.",
-  "language": "eng"
+  "description": "Given a positive integer k and Büchi automata for K and a finite list of languages, we decide whether finitely many Σₖ[<] languages cover K with each member disjoint from at least one language on the list. The same algorithm handles the Boolean closure and constructs the covering sentences. Separation and membership follow at the input level. A rotation aligns two finite products for each continuation and permits all the required cuts in a single period.\n\nThe paper now constructs one finite family of tests that is exact for all finite rooted trees of comparisons and agreements at the given level, with prescribed automaton labels. It computes the least sufficient total quantifier bound for these families and the minimum number of positive tests in a Boolean separator. The results extend to successor with or without a first-position predicate at every input level. In each signature a single tree can also use edges at level one and the input level, or at the first three levels together.",
+  "language": "eng",
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "type": "ContactPerson"
+    }
+  ]
 }
