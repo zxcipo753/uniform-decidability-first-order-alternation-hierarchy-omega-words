@@ -1,9 +1,5 @@
 {
-  "title": "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words",
-  "upload_type": "publication",
-  "publication_type": "preprint",
-  "version": "1.0.3",
-  "publication_date": "2026-12-30",
+  "title": "Uniform Decidability of the First-Order Quantifier Alternation Hierarchy on Infinite Words",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -14,26 +10,35 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Given a positive integer k and Büchi automata for K and a finite list of languages, we decide whether finitely many Σₖ languages over the order signature cover K with each member disjoint from at least one language on the list. The same algorithm handles the Boolean closure and constructs the covering sentences. Separation and membership follow at the input level. A rotation aligns two finite products for each continuation and permits all the required cuts in a single period.\n\nThe paper now constructs one finite family of tests that is exact for all finite rooted trees of comparisons and agreements at the given level, with prescribed automaton labels. It computes the least sufficient total quantifier bound for these families and the minimum number of positive tests in a Boolean separator. The results extend to successor with or without a first-position predicate at every input level. In each signature a single tree can also use edges at level one and the input level, or at the first three levels together.\n\nThe Stage-1 Lean formalization covers positive level-one decisions for Büchi inputs, complementation, formula compilation, existence of uniform tests and minimization given a sufficient bound.",
-  "language": "eng",
-  "contributors": [
-    {
-      "name": "Peng, Qian",
-      "orcid": "0009-0009-2486-2485",
-      "type": "ContactPerson"
-    }
-  ],
+  "version": "1.0.4",
+  "publication_date": "2026-12-30",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
   "license": "cc-by-4.0",
+  "description": "First released on 2026-12-30 under the title \"Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words\" (v1 DOI: 10.5281/zenodo.25777864); Given Büchi automata on infinite words and an integer $k\\ge1$, we decide covering, separation and membership for $\\Sigma_k[<]$ and its Boolean closure. For inputs $K,L_1,\\ldots,L_s$ we construct a finite cover of $K$ in the chosen fragment whenever one exists, each member disjoint from some $L_i$. In the compactification by regular languages, write $\\overline{K}$ and $\\overline{L_i}$ for the clopen extensions. Positive covering fails exactly when some $x\\in\\overline{K}$ has, in each $\\overline{L_i}$, a witness satisfying every $\\Sigma_k[<]$ test true at $x$. All these comparisons must share the same $x$. We compute finitely many tests preserving realizability of every finite tree of level-$k$ comparisons and agreements with prescribed automaton labels. For $k\\ge2$, rotating periods aligns two products per branch at level $k-2$, so the cuts for all branches fit in one period. For any finite family of Büchi-recognizable fibers we construct an automaton recognizing comparison chains of every positive length. A single tree may mix levels $1,k$ or all three levels $1,2,3$. We compute the least sufficient quantifier bound per prenex test and, when a Boolean separator exists, the minimum number of positive tests it requires. All results extend to successor with or without a first-position predicate.",
+  "keywords": [
+    "quantifier alternation",
+    "infinite words",
+    "Büchi automata",
+    "language separation",
+    "covering"
+  ],
   "related_identifiers": [
     {
-      "scheme": "doi",
+      "identifier": "10.5281/zenodo.25777863",
       "relation": "isVersionOf",
-      "identifier": "10.5281/zenodo.25777863"
+      "scheme": "doi"
     },
     {
-      "scheme": "url",
-      "relation": "isSupplementTo",
-      "identifier": "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words"
+      "identifier": "10.5281/zenodo.25778613",
+      "relation": "isNewVersionOf",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
     }
   ]
 }

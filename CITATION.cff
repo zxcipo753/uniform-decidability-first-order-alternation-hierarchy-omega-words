@@ -1,36 +1,33 @@
-cff-version: 1.2.0
-message: "Please cite the accompanying preprint when using these checks."
+cff-version: "1.2.0"
+message: "Please cite the accompanying preprint when using this work or its verification code."
 type: software
-title: "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words"
-version: "1.0.3"
-license: CC-BY-4.0
-doi: "10.5281/zenodo.25777863"
-date-released: "2026-12-30"
-repository-code: "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words"
+title: "Uniform Decidability of the First-Order Quantifier Alternation Hierarchy on Infinite Words"
 authors:
-  - family-names: Peng
-    given-names: Qian
-    email: qianpeng@student.unimelb.edu.au
+  - family-names: "Peng"
+    given-names: "Qian"
+    email: "qianpeng@student.unimelb.edu.au"
     orcid: "https://orcid.org/0009-0009-2486-2485"
-  - family-names: Wu
-    given-names: Peiwei
+  - family-names: "Wu"
+    given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-contact:
-  - family-names: Peng
-    given-names: Qian
-    email: qianpeng@student.unimelb.edu.au
+version: "1.0.4"
+date-released: "2026-12-30"
+doi: "10.5281/zenodo.25777863"
+license: CC-BY-4.0
+repository-code: "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words"
 preferred-citation:
   type: unpublished
-  title: "Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words"
+  title: "Uniform Decidability of the First-Order Quantifier Alternation Hierarchy on Infinite Words"
   authors:
-    - family-names: Peng
-      given-names: Qian
-      email: qianpeng@student.unimelb.edu.au
+    - family-names: "Peng"
+      given-names: "Qian"
+      email: "qianpeng@student.unimelb.edu.au"
       orcid: "https://orcid.org/0009-0009-2486-2485"
-    - family-names: Wu
-      given-names: Peiwei
+    - family-names: "Wu"
+      given-names: "Peiwei"
       orcid: "https://orcid.org/0009-0008-3096-1669"
+  version: "1.0.4"
+  date-released: "2026-12-30"
   year: 2026
-  month: 12
   doi: "10.5281/zenodo.25777863"
   url: "https://github.com/zxcipo753/uniform-decidability-first-order-alternation-hierarchy-omega-words"
